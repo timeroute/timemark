@@ -49,7 +49,10 @@ export class Session {
   private run(work: () => Promise<unknown>): Promise<void> {
     const next = this.queue.then(work).then(
       () => {},
-      (error) => this.status.set(messageOf(error)),
+      (error) => {
+        console.error("timemark:", messageOf(error));
+        this.status.set(messageOf(error));
+      },
     );
     this.queue = next;
     return next;
@@ -61,8 +64,10 @@ export class Session {
 
   start() {
     return this.run(async () => {
+      console.info("timemark: opening vault", this.vault());
       try {
         await vault.ensureVault(this.vault());
+        console.info("timemark: vault ready", this.vault());
       } catch (error) {
         // A remembered folder that can no longer be reached.
         if (this.vault() === vault.defaultVault) throw error;

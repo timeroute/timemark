@@ -111,14 +111,32 @@ jobs:
             xvfb-run -a "$dir/Timemark/Timemark" > launch.log 2>&1 &
           else
             data="$HOME/Library/Application Support/$id"
-            "$dir/Timemark.app/Contents/MacOS/Timemark" > launch.log 2>&1 &
+            # Packaged macOS apps log warnings, errors and console lines here, in app.log, and in the unified log.
+            RUST_LOG=info "$dir/Timemark.app/Contents/MacOS/Timemark" > launch.log 2>&1 &
           fi
           pid=$!
           for _ in $(seq 30); do
             if compgen -G "$data/vault/*.md" > /dev/null; then echo "Started"; kill "$pid" || true; exit 0; fi
             sleep 1
           done
-          cat launch.log "$data/logs/"* 2>/dev/null || true
+          echo "---- launch.log ----"
+          cat launch.log || true
+          echo "---- process ----"
+          ps -p "$pid" -o pid,ppid,stat,etime,command || true
+          echo "---- data dir ----"
+          ls -laR "$data" || true
+          echo "---- recent markdown ----"
+          find "$HOME/Library/Application Support" "$HOME/.local/share" /tmp -name '*.md' -mmin -10 2>/dev/null | head -50 || true
+          echo "---- app logs ----"
+          shopt -s nullglob
+          for file in "$data"/logs/*; do
+            echo "== $file =="
+            cat "$file" || true
+          done
+          if [ "$OS_NAME" = macos ]; then
+            echo "---- unified log ----"
+            log show --last 3m --style compact --predicate "subsystem == \"$id\"" || true
+          fi
           echo "::error::The app did not create its vault"
           exit 1
 

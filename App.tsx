@@ -21,7 +21,14 @@ type ViewMode = "edit" | "view" | "preview";
 
 function App() {
   const session = signal<Session | null>(null);
-  vault.loadStored().then((stored) => session.set(new Session(stored)));
+  console.info("timemark: loading stored state");
+  vault.loadStored().then(
+    (stored) => {
+      console.info("timemark: stored state ready", stored.vault);
+      session.set(new Session(stored));
+    },
+    (error) => console.error("timemark: stored state failed", vault.messageOf(error)),
+  );
   return (
     <View class="flex-1 bg-background text-foreground">
       <If when={session()}>{(ready) => <Workspace session={ready()} />}</If>
