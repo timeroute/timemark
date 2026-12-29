@@ -2,6 +2,7 @@
 import { type Message, msg, setLanguage, t } from "./src/i18n";
 import { cleanup, colorScheme, computed, effect, keymap, mount, openUrl, Scroll, type ScrollRef, type Signal, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Button, Editor, type EditorRef, Input, ResizablePanel, ResizablePanelGroup, TextView, Tree } from "nsh/base";
+import { currentWindow } from "nsh/desktop";
 import { anchors, findAnchor, type Section, sections } from "./src/anchors";
 import * as appearance from "./src/appearance";
 import { Icon, IconButton, icons } from "./src/icons";
@@ -44,6 +45,8 @@ function Workspace(props: { session: Session }) {
       else session.status.set(session.active() ?? t("仓库已就绪"));
     });
   });
+  const window = currentWindow();
+  effect(() => window.set({ title: t("时光笔记") }));
   effect(() => appearance.apply(session.look()));
   session.start();
   keymap.bind({
@@ -57,7 +60,7 @@ function Workspace(props: { session: Session }) {
     const config = session.settings().s3;
     if (!s3.ready(config)) {
       remote.set([]);
-      session.status.set("请先在设置中配置 S3");
+      session.status.set(t("请先在设置中配置 S3"));
       return;
     }
     try {
@@ -197,7 +200,7 @@ function FilesPane(props: { session: Session }) {
   return (
     <View class="flex-1">
       <View class="h-[40px] shrink-0 pl-3 pr-2 flex-row items-center justify-between">
-        <Text class="text-[14px] font-semibold text-sidebar-foreground">Timemark</Text>
+        <Text class="text-[14px] font-semibold text-sidebar-foreground">{t("时光笔记")}</Text>
         <View class="flex-row gap-1">
           <IconButton icon={icons.new_note} label={t("新建笔记")} onPress={() => session.createHere("note")} />
           <IconButton icon={icons.new_folder} label={t("新建文件夹")} onPress={() => session.createHere("folder")} />

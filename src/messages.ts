@@ -2,6 +2,7 @@
 // English "one|many" picks the form that agrees with the first argument.
 export const EN = {
   // Workspace
+  "时光笔记": "Timemark",
   "文件": "Files",
   "搜索": "Search",
   "存档": "Archive",
@@ -68,7 +69,7 @@ export const EN = {
 
   // Vault
   "欢迎": "Welcome",
-  "# 欢迎使用 Timemark\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n":
+  "# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n":
     "# Welcome to Timemark\n\nThis is the first note in your local vault.\n\n- Browse files on the left\n- Edit or preview Markdown in the middle\n- Set up S3 in Settings to back up your vault to object storage\n\nTry writing down what's on your mind today.\n",
   "{0}：{1}": "{0}: {1}",
   "无法创建仓库": "Couldn't create the vault",

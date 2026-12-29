@@ -1,8 +1,36 @@
 {
   "name": "Timemark",
+  "localizedNames": { "zh-Hans": "时光笔记" },
   "id": "com.example.timemark",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "build": 1,
+  "icon": {
+    "linux": "assets/icon.svg",
+    "windows": "assets/icon.svg",
+    "macos": "assets/icon-macos.svg"
+  },
+  "assets": ["assets/THIRD-PARTY-LICENSES.txt"],
+  "store": {
+    "locales": {
+      "zh-Hans": {
+        "name": "时光笔记",
+        "subtitle": "本地优先的 Markdown 笔记",
+        "shortDescription": "本地优先的 Markdown 笔记软件，支持 S3 备份。",
+        "description": "时光笔记把笔记以普通 Markdown 文件保存在你选择的文件夹里，并可备份到兼容 S3 的对象存储。",
+        "marketingUrl": "https://timeroute.github.io/timemark/?lang=zh"
+      },
+      "en-US": {
+        "subtitle": "Local-first Markdown notes",
+        "shortDescription": "A local-first Markdown notes app with S3 backup.",
+        "description": "Timemark keeps your notes as plain Markdown files in a folder you choose and can back them up to S3-compatible storage.",
+        "marketingUrl": "https://timeroute.github.io/timemark/"
+      }
+    },
+    "linux": {
+      "developer": "timeroute",
+      "categories": ["Office"]
+    }
+  },
   "theme": "theme.json",
   "appearance": "dark",
   "window": {

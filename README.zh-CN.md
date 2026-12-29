@@ -1,69 +1,84 @@
-# Timemark
+# <img src="assets/icon.svg" width="40" alt=""> 时光笔记 Timemark
 
-[English](README.md) | 简体中文 · [官网](https://timeroute.github.io/timemark/?lang=zh)
+[官网](https://timeroute.github.io/timemark/?lang=zh) · [下载](https://github.com/timeroute/timemark/releases/latest) · [English](README.md)
 
-Timemark 是一款本地优先的桌面 Markdown 笔记软件。笔记以普通 `.md` 文件保存在你选择的文件夹里，也可以备份到兼容 S3 协议的对象存储。
+[![Release](https://img.shields.io/github/v/release/timeroute/timemark)](https://github.com/timeroute/timemark/releases/latest) [![Build](https://github.com/timeroute/timemark/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/timeroute/timemark/actions/workflows/release.yml)
+
+时光笔记（Timemark）是一款本地优先的 Markdown 笔记软件，支持 macOS、Windows 和 Linux。笔记以普通 `.md` 文件保存在你选择的文件夹里，也可以备份到兼容 S3 协议的对象存储。
 
 界面布局接近 Obsidian：左侧是功能条和文件树，中间是标签页、编辑器和预览，右侧是大纲。
 
+<img src="website/shots/zh/workspace.webp" alt="时光笔记的分栏视图" width="860">
+
 ## 功能
 
-- **本地仓库**：任意文件夹都可以作为仓库。Timemark 显示其中的 `.md` 和 `.markdown` 文件，并跳过隐藏项。
-- **写作**：支持编辑、预览和分栏三种查看方式，修改会自动保存。
-- **跳转**：点击大纲条目跳到对应标题，笔记内部的 `#锚点` 链接同样可用。
-- **预览风格**：默认、宣纸、远山蓝、粉黛、竹影、霜白、墨夜。
-- **导出**：把当前笔记保存为 Markdown、PDF 或 HTML。
-- **搜索**：在整个仓库的文件名和正文中查找。
-- **标签页与菜单**：标签页可以横向滚动，标签页、文件和文件夹都有右键菜单。
-- **外观**：浅色、深色或跟随系统，可调整强调色、界面字体、编辑器字体、字号和行距。
-- **S3 备份**：手动备份整个仓库、保存时自动上传，或从存储桶恢复。
-- **语言**：简体中文和 English，默认跟随系统。
+- **文件归你所有**：任意文件夹都可以作为仓库。时光笔记显示其中的 `.md` 和 `.markdown` 文件，并跳过隐藏项。
+- **顺手的写作体验**：支持编辑、预览和分栏三种查看方式，修改会自动保存。
+- **快速查找与切换**：在整个仓库的文件名和正文中搜索；标签页可以横向滚动；标签页、文件和文件夹都有右键菜单。
+- **按喜好阅读**：七种预览风格，大纲可点击跳转，支持笔记内的 `#锚点` 链接。
+- **方便分享**：把笔记导出为 Markdown、PDF 或 HTML。
+- **异地备份**：手动备份整个仓库到 S3，或在保存时自动上传，也能从存储桶恢复。
+- **个性化**：自定义主题、强调色、字体和排版，界面支持简体中文和 English。
 
-## 快速开始
+### 写作与跳转
 
-Timemark 基于 [NSH](https://nsh.dev) 0.11 构建。NSH 用 QuickJS 执行 TypeScript 编译后的代码，并用各平台的原生界面工具包绘制：Linux 为 GTK 4.14 及以上，macOS 为 AppKit，Windows 为 Win32。开发和运行都不需要 Node.js 或 Rust 工具链。
+- 双击文件列表空白处，在仓库根目录新建笔记。
+- 右键文件或文件夹，可以重命名、创建副本、复制路径、在文件管理器中显示或删除。删除的文件会被永久移除。
+- 点击大纲条目，编辑器和预览会跳到对应标题。
+- 可以在预览中直接勾选任务。
+- 每条搜索结果都标出匹配位置，点击即可打开笔记。
 
-### 1. 安装 NSH
+<img src="website/shots/zh/search.webp" alt="侧栏中的搜索结果" width="860">
 
-Linux 和 macOS：
+### 预览与导出
 
-```sh
-curl -fsSL https://nsh.dev/install.sh | sh
-```
+在预览右上角或“设置 › 外观 › 预览风格”中选择风格：默认、宣纸、远山蓝、粉黛、竹影、霜白、墨夜。
 
-Windows（PowerShell）：
+<img src="website/shots/zh/style-xuan.webp" alt="宣纸预览风格" width="560">
 
-```powershell
-irm https://nsh.dev/install.ps1 | iex
-```
+导出按钮在风格选择旁边。PDF 和 HTML 会沿用所选风格；使用“默认”风格时，PDF 为白底。
 
-各平台的环境要求见 [NSH 安装指南](https://nsh.dev/docs/installation)。
+PDF 按 A4 排版，文字可以选中，并带有章节书签和可点击的网页链接。每页先绘制成图片，再覆盖一层不可见的文字，所以放大较多时文字会变模糊。NSH 单个文件最多写入 8 MiB，篇幅很长或图片很多的笔记可以先导出 HTML，再用浏览器打印为 PDF。
 
-### 2. 运行
+预览和 PDF 可以加载 `https://`、`file://`、`data:` 等完整地址的图片。导出文件中的数学公式显示为 TeX 源码。
 
-```sh
-git clone https://github.com/timeroute/timemark.git
-cd timemark
-nsh run
-```
+### 外观
 
-### 3. 打包
+在“设置 › 外观”中选择浅色、深色或跟随系统的主题，并设置强调色。界面字体和编辑器字体可以分别从本机已安装的字体中挑选，字号、行距、行号和自动换行也都能调整。
 
-```sh
-nsh package --target linux     # 也可以是 macos、windows
-```
+<img src="website/shots/zh/appearance.webp" alt="外观设置" width="560">
 
-打包结果在 `.nsh/out` 中。Linux 上可以加 `--format appimage`、`--format deb` 或 `--format rpm`。目前主要在 Linux 上开发和测试。
+### 语言
+
+“设置 › 通用 › 界面语言”提供“跟随系统”“简体中文”和“English”。“跟随系统”会选用系统首选语言列表中第一个受支持的语言，都不支持时使用英文。切换立即生效，已有笔记（包括欢迎笔记）的内容保持不变。
+
+## 安装
+
+[下载最新版本](https://github.com/timeroute/timemark/releases/latest)。每个系统都提供 `x86_64` 和 `arm64` 两种安装包。
+
+| 系统 | 要求 | 安装包 |
+| --- | --- | --- |
+| macOS | macOS 14 及以上 | `.dmg`。Apple 芯片选 `arm64`，Intel 芯片选 `x86_64` |
+| Windows | Windows 10 1809 及以上 | `-setup.exe` 安装程序，或免安装的 `.zip` |
+| Linux | glibc 2.39+ 和 GTK 4.14+，如 Ubuntu 24.04、Debian 13、Fedora 40 | `.deb`、`.rpm` 或 `.tar.gz` |
+
+安装包没有开发者证书签名，首次打开时系统可能会提示风险。
+
+- **macOS**：把应用拖入“应用程序”。如果被系统阻止，在“系统设置 › 隐私与安全性”中点击“仍要打开”，或运行 `xattr -dr com.apple.quarantine /Applications/Timemark.app`。
+- **Windows**：出现 SmartScreen 提示时，点击“更多信息 › 仍要运行”。安装不需要管理员权限。
+- **Linux**：用 `sudo apt install ./<文件>.deb` 或 `sudo dnf install ./<文件>.rpm` 安装。使用压缩包时，系统需装有 GTK 4，解压后运行 `Timemark/Timemark`。
 
 ## 使用说明
 
-### 笔记与仓库
+### 首次启动
 
-首次启动时，Timemark 会在应用数据目录下创建 `vault` 文件夹，并生成一篇欢迎笔记。Linux 上的位置是 `~/.local/share/com.example.timemark/vault`。要换用其他文件夹，点击文件列表下方的“打开仓库”，或进入“设置 › 仓库 › 选择文件夹”。打开空文件夹时同样会生成欢迎笔记。
+首次启动时，时光笔记会创建一个 `vault` 文件夹，并生成一篇欢迎笔记。要换用其他文件夹，点击文件列表下方的“打开仓库”，或进入“设置 › 仓库 › 选择文件夹”。打开空文件夹时同样会生成欢迎笔记。
 
-- 双击文件列表空白处，在仓库根目录新建笔记。
-- 右键文件或文件夹，可以重命名、创建副本、复制路径、在文件管理器中显示或删除。
-- 删除的文件会被永久移除。
+默认仓库和设置保存在应用数据目录中：
+
+- macOS：`~/Library/Application Support/com.example.timemark`
+- Windows：`%APPDATA%\com.example.timemark`
+- Linux：`~/.local/share/com.example.timemark`
 
 ### 快捷键
 
@@ -77,20 +92,6 @@ macOS 上把 `Ctrl` 换成 `Cmd`。
 | 关闭标签页 | 鼠标中键点击 |
 | 滚动标签页 | 在标签栏上滚动鼠标滚轮 |
 | 批量关闭标签页 | 右键点击标签页 |
-
-### 预览与导出
-
-- 可以在预览中直接勾选任务。
-- 在预览右上角或“设置 › 外观 › 预览风格”中切换风格。
-- 用预览右上角的导出按钮导出。PDF 和 HTML 会沿用所选风格；使用“默认”风格时，PDF 为白底。
-
-PDF 按 A4 排版，文字可以选中，并带有章节书签和可点击的网页链接。每页先绘制成图片，再覆盖一层不可见的文字，所以放大较多时文字会变模糊。NSH 单个文件最多写入 8 MiB，篇幅很长或图片很多的笔记可以先导出 HTML，再用浏览器打印为 PDF。
-
-预览和 PDF 可以加载 `https://`、`file://`、`data:` 等完整地址的图片。导出文件中的数学公式显示为 TeX 源码。
-
-### 语言
-
-“设置 › 通用 › 界面语言”提供“跟随系统”“简体中文”和“English”。“跟随系统”会选用系统首选语言列表中第一个受支持的语言，都不支持时使用英文。切换立即生效，已有笔记（包括欢迎笔记）的内容保持不变。
 
 ## S3 备份
 
@@ -127,10 +128,32 @@ PDF 按 A4 排版，文字可以选中，并带有章节书签和可点击的网
 
 NSH 的文件接口单次写入不超过 8 MiB，读取不超过 64 MiB，单个目录不超过 10000 项。笔记需要使用 UTF-8 编码。搜索最多返回 200 条结果。
 
+## 从源码构建
+
+时光笔记基于 [NSH](https://nsh.dev) 0.11 构建。NSH 用 QuickJS 执行 TypeScript 编译后的代码，并用各平台的原生界面工具包绘制：Linux 为 GTK 4.14 及以上，macOS 为 AppKit，Windows 为 Win32。开发和运行都不需要 Node.js 或 Rust 工具链。各平台的环境要求见 [NSH 安装指南](https://nsh.dev/docs/installation)。
+
+```sh
+curl -fsSL https://nsh.dev/install.sh | sh   # Windows PowerShell 中使用 irm https://nsh.dev/install.ps1 | iex
+git clone https://github.com/timeroute/timemark.git
+cd timemark
+nsh run                                      # 运行并支持热重载
+```
+
+### 打包
+
+请在目标系统上打包，结果输出到 `.nsh/out`。
+
+```sh
+nsh package --target linux --format deb      # 也可以用 --format rpm
+nsh package --target macos --sign -          # 临时签名的 .app；加 --arch 可指定处理器架构
+nsh package --target windows                 # 安装了 Inno Setup 6 时还会生成 -setup.exe
+```
+
+`scripts/package.sh <linux|macos|windows> <x86_64|arm64>` 会在 `dist/` 中生成与 CI 相同的安装包。
+
 ## 开发
 
 ```sh
-nsh run                       # 运行并支持热重载
 nsh check                     # 类型检查
 nsh test                      # 以无头模式运行全部测试
 nsh test --filter "export"    # 只运行名称匹配的测试
@@ -143,6 +166,7 @@ App.tsx               主窗口、文件树、标签页、编辑器和预览
 App.test.tsx          界面测试
 nsh.json              应用清单、窗口和权限
 theme.json            基础配色
+assets/               应用图标和第三方许可证
 src/
   session.ts          当前仓库、标签页和文件操作
   vault.ts            文件读写、设置存储、搜索和大纲
@@ -159,7 +183,17 @@ src/
   messages.ts         中英文界面文本
   icons.tsx           图标和图标按钮
 website/              静态官网
-scripts/              官网截图工具
+scripts/              打包和截图脚本
+.github/              CI 工作流和发布说明
+```
+
+### 发布版本
+
+推送到 `main` 或提交 PR 时，`.github/workflows/release.yml` 会运行测试，并构建全部六种平台组合的安装包。发布新版本时，修改 `nsh.json` 中的 `version`，可按需在 `.github/release-notes/<版本号>.md` 中写发布说明，提交后推送同名标签：
+
+```sh
+git tag 0.2.0
+git push origin 0.2.0
 ```
 
 ### 添加界面文本

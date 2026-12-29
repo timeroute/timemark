@@ -1,0 +1,160 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["[0-9]*.[0-9]*.[0-9]*", "v[0-9]*.[0-9]*.[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  NSH_RELEASE: v0.11.1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Match the tag with nsh.json
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(jq -r .version nsh.json)
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in nsh.json"
+            exit 1
+          fi
+      - uses: native-shell/setup-nsh@v1.0.0
+        with:
+          version: ${{ env.NSH_RELEASE }}
+      - run: nsh check
+
+  package:
+    needs: check
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: x86_64, runner: ubuntu-24.04, machine: x86_64 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm, machine: aarch64 }
+          - { os: macos, arch: x86_64, runner: macos-15-intel, machine: x86_64 }
+          - { os: macos, arch: arm64, runner: macos-15, machine: arm64 }
+          - { os: windows, arch: x86_64, runner: windows-2025, machine: AMD64 }
+          - { os: windows, arch: arm64, runner: windows-11-arm, machine: ARM64 }
+    env:
+      OS_NAME: ${{ matrix.os }}
+      ARCH_NAME: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: native-shell/setup-nsh@v1.0.0
+        with:
+          version: ${{ env.NSH_RELEASE }}
+
+      - name: Check the processor
+        if: runner.os != 'Windows'
+        run: test "$(uname -m)" = "${{ matrix.machine }}"
+
+      - name: Install GTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libgtk-4-1 xvfb
+
+      - name: Check the processor and install Inno Setup
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          if ($env:PROCESSOR_ARCHITECTURE -ne '${{ matrix.machine }}') { throw "Unexpected processor $env:PROCESSOR_ARCHITECTURE" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            $setup = "$env:RUNNER_TEMP\innosetup.exe"
+            Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile $setup
+            $done = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ALLUSERS' -Wait -PassThru
+            if ($done.ExitCode -ne 0 -or -not (Test-Path $iscc)) { throw "Inno Setup did not install" }
+          }
+          Add-Content $env:GITHUB_ENV "ISCC=$($iscc -replace '\\','/')"
+
+      - run: nsh test --retry 1
+
+      - name: Package
+        # With Cargo on PATH, nsh compiles a slimmer runtime from source, which takes far longer.
+        run: |
+          while cargo=$(command -v cargo); do rm -f "$cargo"; hash -r; done
+          bash scripts/package.sh "$OS_NAME" "$ARCH_NAME"
+
+      - name: Launch the app
+        if: runner.os != 'Windows'
+        run: |
+          dir=out/$OS_NAME-$ARCH_NAME
+          id=$(jq -r .id nsh.json)
+          if [ "$OS_NAME" = linux ]; then
+            data=$HOME/.local/share/$id
+            xvfb-run -a "$dir/Timemark/Timemark" > launch.log 2>&1 &
+          else
+            data="$HOME/Library/Application Support/$id"
+            "$dir/Timemark.app/Contents/MacOS/Timemark" > launch.log 2>&1 &
+          fi
+          pid=$!
+          for _ in $(seq 30); do
+            if compgen -G "$data/vault/*.md" > /dev/null; then echo "Started"; kill "$pid" || true; exit 0; fi
+            sleep 1
+          done
+          cat launch.log "$data/logs/"* 2>/dev/null || true
+          echo "::error::The app did not create its vault"
+          exit 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        run: |
+          version=$(jq -r .version nsh.json)
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          notes=$RUNNER_TEMP/notes.md
+          if [ -f ".github/release-notes/$version.md" ]; then cat ".github/release-notes/$version.md" > "$notes"; echo >> "$notes"; fi
+          cat .github/release-notes/install.md >> "$notes"
+          flags=()
+          case $version in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes \
+            --title "Timemark $version" --notes-file "$notes" "${flags[@]}"

@@ -1,13 +1,14 @@
 // Language switching, screenshot pickers and the zoom view.
 const ZH = {
+  name: "时光笔记",
   navFeatures: "功能",
   navStyles: "风格",
   navBackup: "备份",
-  navStart: "开始使用",
+  navStart: "下载",
   eyebrow: "桌面端 Markdown 笔记软件",
   title: "把笔记留在自己的硬盘上",
-  lead: "Timemark 可以把任意 Markdown 文件夹当作仓库。一边写一边预览，需要时再备份到兼容 S3 的对象存储。",
-  ctaStart: "开始使用",
+  lead: "时光笔记可以把任意 Markdown 文件夹当作仓库。一边写一边预览，需要时再备份到兼容 S3 的对象存储。",
+  ctaStart: "下载",
   ctaCode: "在 GitHub 上查看",
   dark: "深色",
   light: "浅色",
@@ -38,12 +39,14 @@ const ZH = {
   f3h: "调成顺手的样子",
   f3p: "选择主题和强调色，为界面和编辑器分别设置字体。字号、行距、行号和自动换行都能调整。",
   f4h: "中文和 English 随心切换",
-  f4p: "Timemark 默认跟随系统语言，也可以手动选择，切换后立即生效。",
-  gTitle: "开始使用",
-  gLead: '先安装 NSH 命令行工具，再从源码运行 Timemark。Windows 用户请参阅<a href="https://github.com/timeroute/timemark/blob/main/README.zh-CN.md#快速开始">完整说明</a>。',
-  copy: "复制",
-  copied: "已复制",
-  copyFailed: "请手动复制",
+  f4p: "时光笔记默认跟随系统语言，也可以手动选择，切换后立即生效。",
+  gTitle: "下载时光笔记",
+  gLead: '三大桌面系统都提供 x86-64 和 ARM64 版本。详细步骤见<a href="https://github.com/timeroute/timemark/blob/main/README.zh-CN.md#安装">安装说明</a>。',
+  gButton: "前往 GitHub 下载",
+  dMac: "macOS 14 及以上，支持 Apple 芯片和 Intel 芯片，以 .dmg 格式提供。",
+  dWin: "Windows 10 1809 及以上，可选安装程序或免安装的 .zip 压缩包。",
+  dLinux: "需要 GTK 4.14 及以上，例如 Ubuntu 24.04。提供 .deb、.rpm 和 .tar.gz。",
+  gSource: '想自己编译？请参阅<a href="https://github.com/timeroute/timemark/blob/main/README.zh-CN.md#从源码构建">从源码构建</a>。',
   issues: "问题反馈",
   built: "基于 NSH 构建",
   themeGroup: "主题",
@@ -52,9 +55,9 @@ const ZH = {
   zoomGroup: "放大的截图",
   close: "关闭",
   enlarge: "放大截图：",
-  pageTitle: "Timemark · 本地优先的 Markdown 笔记",
-  "alt-workspace": "Timemark 分栏视图，Markdown 编辑器与预览并排显示",
-  "alt-light": "Timemark 分栏视图，Markdown 编辑器与预览并排显示",
+  pageTitle: "时光笔记 · 本地优先的 Markdown 笔记",
+  "alt-workspace": "时光笔记分栏视图，Markdown 编辑器与预览并排显示",
+  "alt-light": "时光笔记分栏视图，Markdown 编辑器与预览并排显示",
   "alt-search": "侧栏中列出的搜索结果",
   "alt-style": "以所选预览风格显示的笔记",
   "alt-export": "预览页面上方展开的导出菜单",
@@ -65,12 +68,10 @@ const ZH = {
 };
 
 const EN = {
-  copied: "Copied",
   enlarge: "Enlarge screenshot: ",
-  copyFailed: "Copy manually",
   pageTitle: document.title,
   "alt-archive": "Remote objects listed in the sidebar",
-  "alt-light": "Timemark in split view in the light theme",
+  "alt-light": "时光笔记in split view in the light theme",
 };
 
 const SIZES = { vault: [800, 600] };
@@ -149,19 +150,5 @@ for (const shot of $$(".shot")) {
   });
 }
 zoom.addEventListener("click", () => zoom.close());
-
-let timer;
-$("#copy").addEventListener("click", async (e) => {
-  const button = e.currentTarget;
-  try {
-    await navigator.clipboard.writeText($("#cmd").textContent);
-    button.textContent = word("copied");
-  } catch {
-    getSelection().selectAllChildren($("#cmd"));
-    button.textContent = word("copyFailed");
-  }
-  clearTimeout(timer);
-  timer = setTimeout(() => (button.textContent = word("copy")), 1800);
-});
 
 apply(lang);

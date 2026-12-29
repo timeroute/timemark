@@ -562,7 +562,7 @@ function AboutPage() {
           <Icon of={icons.preview} size={28} />
         </View>
         <View class="gap-1">
-          <Text class="text-[20px] font-semibold">Timemark</Text>
+          <Text class="text-[20px] font-semibold">{t("时光笔记")}</Text>
           <Caption>{version()}</Caption>
           <Caption>{t("本地优先的 Markdown 笔记软件，支持 S3 备份。")}</Caption>
         </View>

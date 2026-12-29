@@ -77,7 +77,7 @@ export class Session {
       await this.scan();
       const last = this.stored.lastNote;
       if (last && (await this.isFile(last))) await this.load(last);
-      else await this.loadFirst("仓库已就绪");
+      else await this.loadFirst(t("仓库已就绪"));
     });
   }
 
@@ -149,7 +149,7 @@ export class Session {
     batch(() => {
       this.content.set(text);
       this.dirty.set(true);
-      this.status.set("未保存");
+      this.status.set(t("未保存"));
     });
     return true;
   }
@@ -305,7 +305,7 @@ export class Session {
       this.clearEditor();
       await this.scan();
       if (current !== null) await this.load(current);
-      else await this.loadFirst("仓库已就绪");
+      else await this.loadFirst(t("仓库已就绪"));
     });
   }
 
@@ -490,7 +490,7 @@ export class Session {
         action(t("刷新"), () =>
           this.run(async () => {
             await this.scan();
-            this.status.set("文件列表已刷新");
+            this.status.set(t("文件列表已刷新"));
           }),
         ),
         SEPARATOR,

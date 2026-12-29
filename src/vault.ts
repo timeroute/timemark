@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS: Settings = {
   look: DEFAULT_LOOK,
 };
 
-const WELCOME = msg("# 欢迎使用 Timemark\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n");
+const WELCOME = msg("# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n");
 
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -92,9 +92,9 @@ export function saveLastNote(path: string | null) {
 }
 
 export async function ensureVault(root: string) {
-  await attempt("无法创建仓库", fs.mkdir(root, { recursive: true }));
-  const entries = await attempt("无法读取仓库", fs.readdir(root));
-  if (entries.length === 0) await attempt("无法写入欢迎笔记", fs.writeFile(join(root, `${t("欢迎")}.md`), t(WELCOME)));
+  await attempt(t("无法创建仓库"), fs.mkdir(root, { recursive: true }));
+  const entries = await attempt(t("无法读取仓库"), fs.readdir(root));
+  if (entries.length === 0) await attempt(t("无法写入欢迎笔记"), fs.writeFile(join(root, `${t("欢迎")}.md`), t(WELCOME)));
 }
 
 export async function scanTree(root: string, folder = ""): Promise<TreeItem[]> {
@@ -158,7 +158,7 @@ export async function kindOf(path: string): Promise<"dir" | "file" | null> {
 
 export async function readNote(root: string, relative: string) {
   const path = resolve(root, relative);
-  const bytes = await attempt("无法读取笔记", fs.readFile(path));
+  const bytes = await attempt(t("无法读取笔记"), fs.readFile(path));
   const text = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("utf8");
   // Opening damaged text would destroy it on the next save.
   if (text.includes("\uFFFD") && Buffer.byteLength(text) !== bytes.byteLength) {
@@ -169,16 +169,16 @@ export async function readNote(root: string, relative: string) {
 
 export async function writeNote(root: string, relative: string, content: string | Uint8Array) {
   const path = resolve(root, relative);
-  await attempt("无法创建目录", fs.mkdir(dirname(path), { recursive: true }));
-  await attempt("无法保存笔记", fs.writeFile(path, content));
+  await attempt(t("无法创建目录"), fs.mkdir(dirname(path), { recursive: true }));
+  await attempt(t("无法保存笔记"), fs.writeFile(path, content));
 }
 
 export async function createNote(root: string, folder: string, name: string) {
   const relative = child(folder, markdownFileName(name));
   const path = resolve(root, relative);
   if (await fs.exists(path)) throw new Error(t("同名笔记已经存在"));
-  await attempt("无法创建目录", fs.mkdir(dirname(path), { recursive: true }));
-  await attempt("无法创建笔记", fs.writeFile(path, `# ${stemOf(basename(path))}\n\n`));
+  await attempt(t("无法创建目录"), fs.mkdir(dirname(path), { recursive: true }));
+  await attempt(t("无法创建笔记"), fs.writeFile(path, `# ${stemOf(basename(path))}\n\n`));
   return relative;
 }
 
@@ -186,7 +186,7 @@ export async function createFolder(root: string, folder: string, name: string) {
   const relative = child(folder, cleanName(name));
   const path = resolve(root, relative);
   if (await fs.exists(path)) throw new Error(t("同名文件夹已经存在"));
-  await attempt("无法创建文件夹", fs.mkdir(path, { recursive: true }));
+  await attempt(t("无法创建文件夹"), fs.mkdir(path, { recursive: true }));
   return relative;
 }
 
@@ -199,7 +199,7 @@ export async function renameEntry(root: string, relative: string, name: string) 
   const target = resolve(root, next);
   if (target === path) return next;
   if (await fs.exists(target)) throw new Error(t("目标名称已经存在"));
-  await attempt("无法重命名", fs.rename(path, target));
+  await attempt(t("无法重命名"), fs.rename(path, target));
   return next;
 }
 
@@ -207,13 +207,13 @@ export async function renameEntry(root: string, relative: string, name: string) 
 export async function duplicateNote(root: string, relative: string) {
   const path = resolve(root, relative);
   const name = baseName(relative);
-  const bytes = await attempt("无法创建副本", fs.readFile(path));
+  const bytes = await attempt(t("无法创建副本"), fs.readFile(path));
   for (let index = 1; ; index++) {
     const count = index === 1 ? "" : ` ${index}`;
     const copy = child(parentFolder(relative), `${stemOf(name)} ${t("副本")}${count}.${extensionOf(name) || "md"}`);
     const target = resolve(root, copy);
     if (!(await fs.exists(target))) {
-      await attempt("无法创建副本", fs.writeFile(target, bytes));
+      await attempt(t("无法创建副本"), fs.writeFile(target, bytes));
       return copy;
     }
   }
@@ -228,7 +228,7 @@ export const movedPath = (path: string, from: string, to: string) =>
 
 export async function deleteEntry(root: string, relative: string) {
   const path = resolve(root, relative);
-  const folder = (await attempt("无法删除", fs.lstat(path))).isDirectory();
+  const folder = (await attempt(t("无法删除"), fs.lstat(path))).isDirectory();
   await attempt(folder ? t("无法删除文件夹") : t("无法删除笔记"), folder ? removeTree(path) : fs.unlink(path));
 }
 

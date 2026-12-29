@@ -13,7 +13,7 @@ const icons = [
 test("opens the notes workspace", async () => {
   const app = await open("./App.tsx", viewport);
   await app.waitFor("label:文件");
-  expect(app.texts()).toContain("Timemark");
+  expect(app.texts()).toContain("时光笔记");
   for (const label of icons) {
     expect(app.count(`label:${label}`)).toBe(1);
     expect(app.texts(`label:${label}`).join("")).toBe("");
@@ -56,9 +56,9 @@ test("icon buttons switch panes, modes and dialogs", async () => {
   expect(app.shows("label:新建笔记")).toBe(true);
 
   await app.press("label:预览");
-  expect(app.texts()).not.toContain("# 欢迎使用 Timemark");
+  expect(app.texts()).not.toContain("# 欢迎使用时光笔记");
   await app.press("label:编辑");
-  expect(app.texts()).toContain("# 欢迎使用 Timemark");
+  expect(app.texts()).toContain("# 欢迎使用时光笔记");
   await app.press("label:大纲");
   expect(app.texts()).not.toContain("大纲");
 
@@ -149,7 +149,7 @@ test("file context menu actions", async () => {
 
   await choose(app, row("欢迎"), "创建副本");
   await app.waitFor(row("欢迎 副本"));
-  expect(app.texts()).toContain("# 欢迎使用 Timemark");
+  expect(app.texts()).toContain("# 欢迎使用时光笔记");
 
   await choose(app, row("欢迎 副本"), "重命名");
   await name(app, "欢迎");
@@ -213,7 +213,7 @@ test("settings sections and About page", async () => {
 
 test("appearance settings apply and persist", async () => {
   const app = await open("./App.tsx", viewport);
-  const heading = "# 欢迎使用 Timemark";
+  const heading = "# 欢迎使用时光笔记";
   await app.waitFor(`text:${heading}`);
   const fill = () => app.viewStyle("label:分栏")?.backgroundColor;
   await app.waitUntil(() => fill() === "#36324aff");
@@ -256,6 +256,7 @@ test("follows the system language and switches in settings", async () => {
   const app = await open("./App.tsx", { ...viewport, locale: "en-US" });
   await app.waitFor(row("Welcome"));
   expect(app.texts()).toContain("# Welcome to Timemark");
+  expect(app.texts()).toContain("Timemark");
   for (const label of ["Files", "Settings", "New note", "Preview", "Outline", "Export"]) {
     expect(app.count(`label:${label}`)).toBe(1);
   }
@@ -265,6 +266,7 @@ test("follows the system language and switches in settings", async () => {
 
   await app.setLocaleSettings({ languages: ["zh-CN"] });
   await app.waitFor("label:大纲");
+  expect(app.texts()).toContain("时光笔记");
   await app.setLocaleSettings({ languages: ["en-US"] });
   await app.waitFor("label:Outline");
 
@@ -445,7 +447,7 @@ test("outline entries jump to their headings", async () => {
 
 test("preview style switches from the preview and from settings", async () => {
   const app = await open("./App.tsx", viewport);
-  const title = "id:preview >> text:欢迎使用 Timemark";
+  const title = "id:preview >> text:欢迎使用时光笔记";
   const fill = () => app.viewStyle("id:preview-pane")?.backgroundColor ?? null;
   const shown = (name: string) => app.shows(`id:preview-tools >> text:${name}`);
   await app.waitFor(title);
@@ -613,7 +615,7 @@ test("backs up and restores through signed S3 requests", async () => {
 
   await app.press("label:备份到 S3");
   await app.waitFor("text:已备份 1 篇笔记");
-  expect(store.get("n/欢迎.md")).toContain("# 欢迎使用 Timemark");
+  expect(store.get("n/欢迎.md")).toContain("# 欢迎使用时光笔记");
 
   app.onDialog(() => "恢复");
   await app.press("label:从 S3 恢复");

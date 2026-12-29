@@ -19,12 +19,12 @@
 <body>
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="#top"><img src="logo.svg" alt="" width="28" height="28">Timemark</a>
+      <a class="brand" href="#top"><img src="logo.svg" alt="" width="28" height="28"><span data-t="name"><span data-t="name">Timemark</span></span></a>
       <nav>
         <a href="#features" data-t="navFeatures">Features</a>
         <a href="#styles" data-t="navStyles">Styles</a>
         <a href="#backup" data-t="navBackup">Backup</a>
-        <a href="#start" data-t="navStart">Get started</a>
+        <a href="#download" data-t="navStart">Download</a>
       </nav>
       <button id="lang" class="ghost" type="button" lang="zh-CN">中文</button>
       <a class="ghost gh" href="https://github.com/timeroute/timemark">GitHub</a>
@@ -37,7 +37,7 @@
       <h1 data-t="title">Keep your notes in plain files, on your own disk.</h1>
       <p class="lead" data-t="lead">Timemark opens any folder of Markdown as a vault. Write beside a live preview, and back everything up to S3-compatible storage when you want to.</p>
       <div class="actions">
-        <a class="primary" href="#start" data-t="ctaStart">Get started</a>
+        <a class="primary" href="#download" data-t="ctaStart">Download</a>
         <a class="secondary" href="https://github.com/timeroute/timemark" data-t="ctaCode">View on GitHub</a>
       </div>
       <div class="stage">
@@ -126,25 +126,25 @@
       </article>
     </section>
 
-    <section id="start" class="band">
-      <div class="wrap start">
-        <div class="copy">
-          <h2 data-t="gTitle">Get started</h2>
-          <p data-t="gLead">Install the NSH command line tool, then run Timemark from source. On Windows, follow the <a id="guide" href="https://github.com/timeroute/timemark#getting-started">full guide</a>.</p>
+    <section id="download" class="band">
+      <div class="wrap">
+        <div class="heading">
+          <h2 data-t="gTitle">Get Timemark</h2>
+          <p data-t="gLead">Builds are available for x86-64 and ARM64 on every desktop. See the <a href="https://github.com/timeroute/timemark#installation">installation guide</a> for details.</p>
+          <div class="actions"><a class="primary" href="https://github.com/timeroute/timemark/releases/latest" data-t="gButton">Download from GitHub</a></div>
         </div>
-        <div class="code">
-          <pre><code id="cmd">curl -fsSL https://nsh.dev/install.sh | sh
-git clone https://github.com/timeroute/timemark.git
-cd timemark
-nsh run</code></pre>
-          <button id="copy" class="ghost" type="button" data-t="copy">Copy</button>
+        <div class="trio downloads">
+          <div><h3>macOS</h3><p data-t="dMac">macOS 14 or later, for Apple silicon and Intel. Delivered as a .dmg.</p></div>
+          <div><h3>Windows</h3><p data-t="dWin">Windows 10 1809 or later. Choose the installer or the portable .zip.</p></div>
+          <div><h3>Linux</h3><p data-t="dLinux">GTK 4.14 or later, such as Ubuntu 24.04. Available as .deb, .rpm and .tar.gz.</p></div>
         </div>
+        <p class="note" data-t="gSource">Rather build it yourself? Follow the <a href="https://github.com/timeroute/timemark#building-from-source">source build steps</a>.</p>
       </div>
     </section>
   </main>
 
   <footer class="wrap">
-    <span class="brand"><img src="logo.svg" alt="" width="20" height="20">Timemark</span>
+    <span class="brand"><img src="logo.svg" alt="" width="20" height="20"><span data-t="name">Timemark</span></span>
     <span>
       <a href="https://github.com/timeroute/timemark">GitHub</a>
       <a href="https://github.com/timeroute/timemark/issues" data-t="issues">Issues</a>
