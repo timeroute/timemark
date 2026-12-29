@@ -5,6 +5,7 @@ import { AlertDialog, Button, Dialog, Input, type InputProps, Select, type Selec
 import * as appearance from "./appearance";
 import { ACCENTS, type Look, MAX_SIZE, MAX_SPACING, MIN_SIZE, MIN_SPACING, type Scheme } from "./appearance";
 import { installedFonts, type InstalledFont } from "./fonts";
+import { replaceKey } from "./findbar";
 import { Hint, Icon, IconButton, icons } from "./icons";
 import manifest from "../nsh.json";
 import { PaperGallery } from "./preview";
@@ -203,7 +204,7 @@ function GeneralPage(props: { prefs: Preferences }) {
           <InfoRow name={t("查找")} value={keymap.label("mod+f")} />
         </Divided>
         <Divided>
-          <InfoRow name={t("替换")} value={keymap.label("mod+h")} />
+          <InfoRow name={t("替换")} value={keymap.label(replaceKey)} />
         </Divided>
       </Group>
     </>

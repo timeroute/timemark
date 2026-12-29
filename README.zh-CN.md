@@ -85,14 +85,14 @@ PDF 按 A4 排版，文字可以选中，并带有章节书签和可点击的网
 
 ### 快捷键
 
-macOS 上把 `Ctrl` 换成 `Cmd`。
+macOS 上把 `Ctrl` 换成 `Cmd`。替换在 macOS 上是 `Cmd+Option+F`。
 
 | 操作 | 快捷方式 |
 | --- | --- |
 | 新建笔记 | `Ctrl+N` |
 | 保存 | `Ctrl+S` |
 | 查找 | `Ctrl+F` |
-| 替换 | `Ctrl+H` |
+| 替换 | `Ctrl+H`（macOS 上为 `Cmd+Option+F`） |
 | 打开设置 | `Ctrl+,` |
 | 关闭标签页 | 鼠标中键点击 |
 | 滚动标签页 | 在标签栏上滚动鼠标滚轮 |

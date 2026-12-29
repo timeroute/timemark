@@ -31,6 +31,16 @@ test("opens the notes workspace", async () => {
   expect(app.texts("label:导出").join("")).toBe("");
 });
 
+test("opens the notes workspace on macos", async () => {
+  const app = await open("./App.tsx", { ...viewport, platform: "macos" });
+  await app.waitFor("label:文件");
+  expect(app.texts()).toContain("欢迎使用时光笔记");
+  await app.keyboard.press("mod+f");
+  await app.waitFor("id:find-input");
+  await app.keyboard.press("mod+alt+f");
+  await app.waitFor("id:replace-input");
+});
+
 test("shows the label as a tooltip on hover", async () => {
   const app = await open("./App.tsx", viewport);
   await app.waitFor("label:新建笔记");

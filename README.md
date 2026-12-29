@@ -85,14 +85,14 @@ The default vault and your settings live in the app's data directory:
 
 ### Shortcuts
 
-Use `Cmd` instead of `Ctrl` on macOS.
+Use `Cmd` instead of `Ctrl` on macOS. Replace is `Cmd+Option+F` there.
 
 | Action | Shortcut |
 | --- | --- |
 | New note | `Ctrl+N` |
 | Save | `Ctrl+S` |
 | Find | `Ctrl+F` |
-| Replace | `Ctrl+H` |
+| Replace | `Ctrl+H` (`Cmd+Option+F` on macOS) |
 | Open settings | `Ctrl+,` |
 | Close a tab | Middle-click |
 | Scroll through tabs | Mouse wheel over the tab bar |

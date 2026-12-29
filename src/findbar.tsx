@@ -1,8 +1,11 @@
 // The find and replace bar over the open note.
 import { t } from "./i18n";
-import { keymap, Text, View } from "nsh";
+import { keymap, platform, Text, View } from "nsh";
 import { Input } from "nsh/base";
 import { IconButton, icons } from "./icons";
+
+/** macOS keeps Cmd+H for Hide. Replace is Cmd+Option+F there. */
+export const replaceKey = platform.os === "macos" || platform.os === "ios" ? "mod+alt+f" : "mod+h";
 
 export function FindBar(props: {
   query: string;

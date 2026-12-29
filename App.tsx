@@ -2,7 +2,7 @@
 import { type Message, msg, setLanguage, t } from "./src/i18n";
 import { cleanup, colorScheme, computed, effect, keymap, mount, openUrl, Scroll, type ScrollRef, type Signal, signal, Text, untracked, View, type ViewRef } from "nsh";
 import { Button, Editor, type EditorRef, Input, Menu, MenuItem, ResizablePanel, ResizablePanelGroup, TextView, type TextViewRef, Tree } from "nsh/base";
-import { FindBar } from "./src/findbar";
+import { FindBar, replaceKey } from "./src/findbar";
 import { findRanges, replaceRanges } from "./src/find";
 import { NoteView, type ViewFind } from "./src/view";
 import { currentWindow } from "nsh/desktop";
@@ -21,14 +21,7 @@ type ViewMode = "edit" | "view" | "preview";
 
 function App() {
   const session = signal<Session | null>(null);
-  console.info("timemark: loading stored state");
-  vault.loadStored().then(
-    (stored) => {
-      console.info("timemark: stored state ready", stored.vault);
-      session.set(new Session(stored));
-    },
-    (error) => console.error("timemark: stored state failed", vault.messageOf(error)),
-  );
+  vault.loadStored().then((stored) => session.set(new Session(stored)));
   return (
     <View class="flex-1 bg-background text-foreground">
       <If when={session()}>{(ready) => <Workspace session={ready()} />}</If>
@@ -336,7 +329,7 @@ function Main(props: { session: Session; showFiles: () => void }) {
   };
   keymap.bind({
     "mod+f": () => openFind(false),
-    "mod+h": () => openFind(true),
+    [replaceKey]: () => openFind(true),
   }, { when: "always", overFocused: true });
 
   return (
