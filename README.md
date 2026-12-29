@@ -1,6 +1,6 @@
 # Timemark
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](README.zh-CN.md) · [Website](https://timeroute.github.io/timemark/?lang=en)
 
 Timemark is a local-first Markdown notes app for the desktop. Your notes stay plain `.md` files in a folder you choose, and you can back them up to any S3-compatible object storage.
 
@@ -158,11 +158,17 @@ src/
   i18n.ts             Language selection
   messages.ts         Interface text in Chinese and English
   icons.tsx           Icons and icon buttons
+website/              Static website
+scripts/              Screenshot tooling for the website
 ```
 
 ### Adding text
 
 Add each new interface string to `EN` in `src/messages.ts`, with the Chinese text as the key and the English as the value, and show it with `t("…")`. Use `{0}`, `{1}` for arguments, and `one|many` in English to pick a form by the first argument. For strings held in constants, mark them with `msg("…")` and translate them where they are displayed. `nsh check` fails if a translation is missing.
+
+### Website
+
+The site in `website/` is plain HTML, CSS and JavaScript with no build step. Preview it with `python3 -m http.server -d website`. Pushes to `main` that change it deploy to GitHub Pages. To retake the screenshots on Linux, install [Pillow](https://pillow.readthedocs.io), edit the sample notes in `scripts/demo.ts` if needed, and run `python3 scripts/screenshots.py`.
 
 ## Acknowledgements
 

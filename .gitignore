@@ -6,6 +6,8 @@
 /dist/
 /out/
 *.tsbuildinfo
+__pycache__/
+/scripts/run-*.test.ts
 node_modules/
 *.nshpkg
 *.AppImage

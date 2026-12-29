@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timemark · Local-first Markdown notes</title>
+  <meta name="description" content="Timemark is a local-first Markdown notes app for the desktop, with S3 backup, preview styles and export to PDF and HTML.">
+  <meta property="og:title" content="Timemark">
+  <meta property="og:description" content="A local-first Markdown notes app for the desktop.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://timeroute.github.io/timemark/">
+  <meta property="og:image" content="https://timeroute.github.io/timemark/cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="logo.svg" alt="" width="28" height="28">Timemark</a>
+      <nav>
+        <a href="#features" data-t="navFeatures">Features</a>
+        <a href="#styles" data-t="navStyles">Styles</a>
+        <a href="#backup" data-t="navBackup">Backup</a>
+        <a href="#start" data-t="navStart">Get started</a>
+      </nav>
+      <button id="lang" class="ghost" type="button" lang="zh-CN">中文</button>
+      <a class="ghost gh" href="https://github.com/timeroute/timemark">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <p class="eyebrow" data-t="eyebrow">A Markdown notes app for your desktop</p>
+      <h1 data-t="title">Keep your notes in plain files, on your own disk.</h1>
+      <p class="lead" data-t="lead">Timemark opens any folder of Markdown as a vault. Write beside a live preview, and back everything up to S3-compatible storage when you want to.</p>
+      <div class="actions">
+        <a class="primary" href="#start" data-t="ctaStart">Get started</a>
+        <a class="secondary" href="https://github.com/timeroute/timemark" data-t="ctaCode">View on GitHub</a>
+      </div>
+      <div class="stage">
+        <div class="switch" role="group" data-group="hero" aria-label="Theme" data-l="themeGroup">
+          <button type="button" data-pick="workspace" aria-pressed="true" data-t="dark">Dark</button>
+          <button type="button" data-pick="light" aria-pressed="false" data-t="light">Light</button>
+        </div>
+        <button class="shot" type="button"><img data-shot="workspace" src="shots/en/workspace.webp" width="1200" height="760" alt="Timemark in split view, with the Markdown editor beside the preview"></button>
+      </div>
+    </section>
+
+    <section id="features" class="wrap">
+      <div class="trio">
+        <div><h3 data-t="t1h">Ordinary files</h3><p data-t="t1p">Every note is a <code>.md</code> file in a folder you choose, so any other tool can open it.</p></div>
+        <div><h3 data-t="t2h">Native interface</h3><p data-t="t2p">Built on NSH, which draws the app with each platform's own UI toolkit.</p></div>
+        <div><h3 data-t="t3h">Autosaved</h3><p data-t="t3p">Changes are written to disk moments after you stop typing.</p></div>
+      </div>
+
+      <article class="feature">
+        <div class="copy">
+          <h2 data-t="f1h">Find a line across the whole vault</h2>
+          <p data-t="f1p">Search scans file names and note contents together. Each result shows where it matched, and one click opens that note.</p>
+        </div>
+        <button class="shot" type="button"><img data-shot="search" src="shots/en/search.webp" loading="lazy" width="1200" height="760" alt="Search results listed in the sidebar"></button>
+      </article>
+    </section>
+
+    <section id="styles" class="band">
+      <div class="wrap">
+        <div class="heading">
+          <h2 data-t="sTitle">Seven ways to read</h2>
+          <p data-t="sLead">Switch the preview style from the corner of the page. Your choice carries into exported PDF and HTML.</p>
+        </div>
+        <div class="styles" role="group" data-group="style" aria-label="Preview style" data-l="styleGroup">
+          <button type="button" data-pick="style-default" aria-pressed="false" style="--c:#7c3aed;--b:#fff"><span data-t="stDefault">Default</span></button>
+          <button type="button" data-pick="style-xuan" aria-pressed="true" style="--c:#a63d2f;--b:#f5eedc"><span data-t="stXuan">Rice paper</span></button>
+          <button type="button" data-pick="style-yuanshan" aria-pressed="false" style="--c:#2f6690;--b:#eef3f8"><span data-t="stYuanshan">Misty blue</span></button>
+          <button type="button" data-pick="style-fendai" aria-pressed="false" style="--c:#b0577a;--b:#fbf0f1"><span data-t="stFendai">Blush</span></button>
+          <button type="button" data-pick="style-zhuying" aria-pressed="false" style="--c:#3f7d4e;--b:#eef4ea"><span data-t="stZhuying">Bamboo</span></button>
+          <button type="button" data-pick="style-shuang" aria-pressed="false" style="--c:#3b5bdb;--b:#fff"><span data-t="stShuang">Frost</span></button>
+          <button type="button" data-pick="style-moye" aria-pressed="false" style="--c:#c9a86a;--b:#191c22"><span data-t="stMoye">Ink night</span></button>
+        </div>
+        <button class="shot narrow" type="button"><img data-shot="style-xuan" src="shots/en/style-xuan.webp" loading="lazy" width="921" height="600" alt="A note shown in the selected preview style"></button>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <article class="feature flip">
+        <div class="copy">
+          <h2 data-t="f2h">Share in the format people need</h2>
+          <p data-t="f2p">Export a note as Markdown, PDF or HTML. PDFs keep selectable text, heading bookmarks and working links.</p>
+          <p data-t="f2q">The outline beside the page takes you straight to any heading.</p>
+        </div>
+        <button class="shot" type="button"><img data-shot="export" src="shots/en/export.webp" loading="lazy" width="1200" height="760" alt="The export menu open above a previewed note"></button>
+      </article>
+    </section>
+
+    <section id="backup" class="band">
+      <div class="wrap">
+        <div class="heading">
+          <h2 data-t="bTitle">Back up to storage you control</h2>
+          <p data-t="bLead">Connect AWS S3, MinIO, Cloudflare R2 or another S3-compatible service. Upload on demand or on every save, and restore when you need to.</p>
+        </div>
+        <div class="switch" role="group" data-group="backup" aria-label="Backup views" data-l="backupGroup">
+          <button type="button" data-pick="vault" aria-pressed="true" data-t="bSetup">Setup</button>
+          <button type="button" data-pick="archive" aria-pressed="false" data-t="bArchive">Remote objects</button>
+        </div>
+        <button class="shot medium" type="button"><img data-shot="vault" src="shots/en/vault.webp" loading="lazy" width="800" height="600" alt="S3 backup settings"></button>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <article class="feature">
+        <div class="copy">
+          <h2 data-t="f3h">Make it comfortable</h2>
+          <p data-t="f3p">Pick a theme, an accent color and separate fonts for the interface and the editor. Font size, line spacing, line numbers and wrapping are all adjustable.</p>
+        </div>
+        <button class="shot" type="button"><img data-shot="appearance" src="shots/en/appearance.webp" loading="lazy" width="800" height="600" alt="Appearance settings with themes, accent colors and preview styles"></button>
+      </article>
+      <article class="feature flip">
+        <div class="copy">
+          <h2 data-t="f4h">At home in English and 中文</h2>
+          <p data-t="f4p">Timemark follows your system language, and switches instantly when you choose another.</p>
+        </div>
+        <button class="shot" type="button"><img data-shot="general" src="shots/en/general.webp" loading="lazy" width="800" height="400" alt="Language settings and keyboard shortcuts"></button>
+      </article>
+    </section>
+
+    <section id="start" class="band">
+      <div class="wrap start">
+        <div class="copy">
+          <h2 data-t="gTitle">Get started</h2>
+          <p data-t="gLead">Install the NSH command line tool, then run Timemark from source. On Windows, follow the <a id="guide" href="https://github.com/timeroute/timemark#getting-started">full guide</a>.</p>
+        </div>
+        <div class="code">
+          <pre><code id="cmd">curl -fsSL https://nsh.dev/install.sh | sh
+git clone https://github.com/timeroute/timemark.git
+cd timemark
+nsh run</code></pre>
+          <button id="copy" class="ghost" type="button" data-t="copy">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span class="brand"><img src="logo.svg" alt="" width="20" height="20">Timemark</span>
+    <span>
+      <a href="https://github.com/timeroute/timemark">GitHub</a>
+      <a href="https://github.com/timeroute/timemark/issues" data-t="issues">Issues</a>
+      <a href="https://nsh.dev" data-t="built">Built with NSH</a>
+    </span>
+  </footer>
+
+  <dialog id="zoom" aria-label="Enlarged screenshot" data-l="zoomGroup">
+    <button type="button" class="close" aria-label="Close" data-l="close">×</button>
+    <img alt="">
+  </dialog>
+</body>
+</html>

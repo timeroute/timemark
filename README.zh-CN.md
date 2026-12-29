@@ -1,6 +1,6 @@
 # Timemark
 
-[English](README.md) | 简体中文
+[English](README.md) | 简体中文 · [官网](https://timeroute.github.io/timemark/?lang=zh)
 
 Timemark 是一款本地优先的桌面 Markdown 笔记软件。笔记以普通 `.md` 文件保存在你选择的文件夹里，也可以备份到兼容 S3 协议的对象存储。
 
@@ -158,11 +158,17 @@ src/
   i18n.ts             语言选择
   messages.ts         中英文界面文本
   icons.tsx           图标和图标按钮
+website/              静态官网
+scripts/              官网截图工具
 ```
 
 ### 添加界面文本
 
 在 `src/messages.ts` 的 `EN` 中登记新文本，以中文为键、英文为值，再用 `t("…")` 显示。参数写作 `{0}`、`{1}`；英文可以用 `单数|复数` 的形式，按第一个参数选择。放在常量里的文本先用 `msg("…")` 标记，到显示时再翻译。缺少译文时 `nsh check` 会报错。
+
+### 官网
+
+官网位于 `website/`，由原生 HTML、CSS 和 JavaScript 组成，无需构建。本地可以用 `python3 -m http.server -d website` 预览。相关改动推送到 `main` 后会自动部署到 GitHub Pages。如需在 Linux 上重新截图，先安装 [Pillow](https://pillow.readthedocs.io)，按需修改 `scripts/demo.ts` 中的示例笔记，再运行 `python3 scripts/screenshots.py`。
 
 ## 致谢
 
