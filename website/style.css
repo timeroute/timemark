@@ -73,6 +73,8 @@ h1 { font-size: clamp(36px, 6vw, 62px); max-width: 15em; margin-inline: auto; li
 .secondary { border-color: var(--line); color: var(--ink); background: var(--chip); }
 .secondary:hover { border-color: var(--muted); }
 .stage { margin-top: 36px; }
+[hidden] { display: none !important; }
+.meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; font-size: 14px; color: var(--muted); }
 
 .switch { display: flex; width: fit-content; margin: 0 auto 20px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--chip); }
 .switch button { font-size: 14px; padding: 4px 16px; border-radius: 7px; color: var(--muted); }
@@ -104,9 +106,15 @@ h2 { font-size: clamp(26px, 3.2vw, 34px); }
 .styles button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 #download { margin-bottom: 0; }
-.downloads { gap: 20px; padding-bottom: 0; }
-.downloads div { background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.downloads { gap: 20px; padding-bottom: 0; align-items: stretch; }
+.downloads > div { background: var(--chip); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+.downloads .current { border-color: var(--accent); }
 .downloads h3 { margin-bottom: 6px; }
+.heading .version { font-size: 15px; }
+.packages h4 { margin: 18px 0 4px; font-size: 14px; font-weight: 600; }
+.packages a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 10px; margin-inline: -10px; border-radius: 7px; font-size: 15px; text-decoration: none; }
+.packages a:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.packages small { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .downloads p { font-size: 16px; }
 .note { margin-top: 28px; text-align: center; color: var(--muted); font-size: 15px; }
 

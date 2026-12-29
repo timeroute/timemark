@@ -37,9 +37,10 @@
       <h1 data-t="title">Keep your notes in plain files, on your own disk.</h1>
       <p class="lead" data-t="lead">Timemark opens any folder of Markdown as a vault. Write beside a live preview, and back everything up to S3-compatible storage when you want to.</p>
       <div class="actions">
-        <a class="primary" href="#download" data-t="ctaStart">Download</a>
+        <a id="get" class="primary" href="#download">Download</a>
         <a class="secondary" href="https://github.com/timeroute/timemark" data-t="ctaCode">View on GitHub</a>
       </div>
+      <p id="get-meta" class="meta" hidden></p>
       <div class="stage">
         <div class="switch" role="group" data-group="hero" aria-label="Theme" data-l="themeGroup">
           <button type="button" data-pick="workspace" aria-pressed="true" data-t="dark">Dark</button>
@@ -131,13 +132,14 @@
         <div class="heading">
           <h2 data-t="gTitle">Get Timemark</h2>
           <p data-t="gLead">Builds are available for x86-64 and ARM64 on every desktop. See the <a href="https://github.com/timeroute/timemark#installation">installation guide</a> for details.</p>
-          <div class="actions"><a class="primary" href="https://github.com/timeroute/timemark/releases/latest" data-t="gButton">Download from GitHub</a></div>
+          <p id="version" class="version" hidden></p>
         </div>
         <div class="trio downloads">
-          <div><h3>macOS</h3><p data-t="dMac">macOS 14 or later, for Apple silicon and Intel. Delivered as a .dmg.</p></div>
-          <div><h3>Windows</h3><p data-t="dWin">Windows 10 1809 or later. Choose the installer or the portable .zip.</p></div>
-          <div><h3>Linux</h3><p data-t="dLinux">GTK 4.14 or later, such as Ubuntu 24.04. Available as .deb, .rpm and .tar.gz.</p></div>
+          <div data-os="macos"><h3>macOS</h3><p data-t="dMac">macOS 14 or later.</p><div class="packages"></div></div>
+          <div data-os="windows"><h3>Windows</h3><p data-t="dWin">Windows 10 1809 or later.</p><div class="packages"></div></div>
+          <div data-os="linux"><h3>Linux</h3><p data-t="dLinux">GTK 4.14 or later, such as Ubuntu 24.04.</p><div class="packages"></div></div>
         </div>
+        <p id="fallback" class="actions"><a class="primary" href="https://github.com/timeroute/timemark/releases/latest" data-t="gButton">Download from GitHub</a></p>
         <p class="note" data-t="gSource">Rather build it yourself? Follow the <a href="https://github.com/timeroute/timemark#building-from-source">source build steps</a>.</p>
       </div>
     </section>

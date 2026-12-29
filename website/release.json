@@ -1,0 +1,71 @@
+{
+  "tag": "0.1.0",
+  "url": "https://github.com/timeroute/timemark/releases/tag/0.1.0",
+  "assets": [
+    {
+      "name": "SHA256SUMS",
+      "size": 1196,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/SHA256SUMS"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-arm64.deb",
+      "size": 25745968,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-arm64.deb"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-arm64.rpm",
+      "size": 25747913,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-arm64.rpm"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-arm64.tar.gz",
+      "size": 25942921,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-arm64.tar.gz"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-x86_64.deb",
+      "size": 21316454,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-x86_64.deb"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-x86_64.rpm",
+      "size": 21318374,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-x86_64.rpm"
+    },
+    {
+      "name": "Timemark-0.1.0-linux-x86_64.tar.gz",
+      "size": 21494337,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-linux-x86_64.tar.gz"
+    },
+    {
+      "name": "Timemark-0.1.0-macos-arm64.dmg",
+      "size": 20448563,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-macos-arm64.dmg"
+    },
+    {
+      "name": "Timemark-0.1.0-macos-x86_64.dmg",
+      "size": 30438630,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-macos-x86_64.dmg"
+    },
+    {
+      "name": "Timemark-0.1.0-windows-arm64-setup.exe",
+      "size": 20114376,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-windows-arm64-setup.exe"
+    },
+    {
+      "name": "Timemark-0.1.0-windows-arm64.zip",
+      "size": 28201625,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-windows-arm64.zip"
+    },
+    {
+      "name": "Timemark-0.1.0-windows-x86_64-setup.exe",
+      "size": 16877949,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-windows-x86_64-setup.exe"
+    },
+    {
+      "name": "Timemark-0.1.0-windows-x86_64.zip",
+      "size": 21686536,
+      "url": "https://github.com/timeroute/timemark/releases/download/0.1.0/Timemark-0.1.0-windows-x86_64.zip"
+    }
+  ]
+}

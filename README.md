@@ -196,6 +196,8 @@ git tag 0.2.0
 git push origin 0.2.0
 ```
 
+Publishing a release redeploys the website, so its download buttons point at the new files.
+
 ### Adding text
 
 Add each new interface string to `EN` in `src/messages.ts`, with the Chinese text as the key and the English as the value, and show it with `t("…")`. Use `{0}`, `{1}` for arguments, and `one|many` in English to pick a form by the first argument. For strings held in constants, mark them with `msg("…")` and translate them where they are displayed. `nsh check` fails if a translation is missing.

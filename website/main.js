@@ -1,4 +1,4 @@
-// Language switching, screenshot pickers and the zoom view.
+// Language switching, download links, screenshot pickers and the zoom view.
 const ZH = {
   name: "时光笔记",
   navFeatures: "功能",
@@ -8,7 +8,6 @@ const ZH = {
   eyebrow: "桌面端 Markdown 笔记软件",
   title: "把笔记留在自己的硬盘上",
   lead: "时光笔记可以把任意 Markdown 文件夹当作仓库。一边写一边预览，需要时再备份到兼容 S3 的对象存储。",
-  ctaStart: "下载",
   ctaCode: "在 GitHub 上查看",
   dark: "深色",
   light: "浅色",
@@ -43,9 +42,20 @@ const ZH = {
   gTitle: "下载时光笔记",
   gLead: '三大桌面系统都提供 x86-64 和 ARM64 版本。详细步骤见<a href="https://github.com/timeroute/timemark/blob/main/README.zh-CN.md#安装">安装说明</a>。',
   gButton: "前往 GitHub 下载",
-  dMac: "macOS 14 及以上，支持 Apple 芯片和 Intel 芯片，以 .dmg 格式提供。",
-  dWin: "Windows 10 1809 及以上，可选安装程序或免安装的 .zip 压缩包。",
-  dLinux: "需要 GTK 4.14 及以上，例如 Ubuntu 24.04。提供 .deb、.rpm 和 .tar.gz。",
+  dMac: "macOS 14 及以上。",
+  dWin: "Windows 10 1809 及以上。",
+  dLinux: "需要 GTK 4.14 及以上，例如 Ubuntu 24.04。",
+  get: "下载",
+  getFor: "下载 {0} 版",
+  others: "其他平台和安装包",
+  version: "最新版本 {0}",
+  notes: "更新说明",
+  sums: "SHA256 校验",
+  "macos-arm64": "Apple 芯片",
+  "macos-x86_64": "Intel 芯片",
+  "fmt-.dmg": "DMG 安装包",
+  "fmt--setup.exe": "安装程序",
+  "fmt-.zip": "免安装版 .zip",
   gSource: '想自己编译？请参阅<a href="https://github.com/timeroute/timemark/blob/main/README.zh-CN.md#从源码构建">从源码构建</a>。',
   issues: "问题反馈",
   built: "基于 NSH 构建",
@@ -68,6 +78,17 @@ const ZH = {
 };
 
 const EN = {
+  get: "Download",
+  getFor: "Download for {0}",
+  others: "Other platforms",
+  version: "Latest version {0}",
+  notes: "Release notes",
+  sums: "SHA256 checksums",
+  "macos-arm64": "Apple silicon",
+  "macos-x86_64": "Intel",
+  "fmt-.dmg": "DMG installer",
+  "fmt--setup.exe": "Installer",
+  "fmt-.zip": "Portable .zip",
   enlarge: "Enlarge screenshot: ",
   pageTitle: document.title,
   "alt-archive": "Remote objects listed in the sidebar",
@@ -113,6 +134,7 @@ function apply(next) {
   for (const el of $$("[data-t]")) el.innerHTML = word(el.dataset.t);
   for (const el of $$("[data-l]")) el.setAttribute("aria-label", word(el.dataset.l));
   for (const img of $$("[data-shot]")) show(img, img.dataset.shot);
+  renderDownloads();
   const toggle = $("#lang");
   toggle.textContent = lang === "zh" ? "English" : "中文";
   toggle.lang = lang === "zh" ? "en" : "zh-CN";
@@ -150,5 +172,101 @@ for (const shot of $$(".shot")) {
   });
 }
 zoom.addEventListener("click", () => zoom.close());
+
+// Downloads. `release.json` describes the latest GitHub release; the deploy writes it.
+const SYSTEMS = {
+  macos: { name: "macOS", archs: ["arm64", "x86_64"], formats: [".dmg"] },
+  windows: { name: "Windows", archs: ["x86_64", "arm64"], formats: ["-setup.exe", ".zip"] },
+  linux: { name: "Linux", archs: ["x86_64", "arm64"], formats: [".deb", ".rpm", ".tar.gz"] },
+};
+let release = null;
+let device = null;
+
+const fill = (key, v) => word(key).replace("{0}", v);
+const archName = (os, arch) => word(`${os}-${arch}`) || (arch === "x86_64" ? "x86-64" : "ARM64");
+const formatName = (f) => word(`fmt-${f}`) || f;
+const DISTROS = { ".deb": " · Debian, Ubuntu", ".rpm": " · Fedora, openSUSE" };
+const megabytes = (n) => `${Math.round(n / 1e6)} MB`;
+function find(os, arch, format) {
+  return release.assets.find((a) => a.name === `Timemark-${release.tag.replace(/^v/, "")}-${os}-${arch}${format}`);
+}
+function node(tag, props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...children);
+  return el;
+}
+const link = (text, href) => node("a", { textContent: text, href });
+
+function guessArch(os, ua) {
+  if (os !== "macos") return /aarch64|arm64|armv[78]/i.test(ua) ? "arm64" : "x86_64";
+  // Every Mac browser claims Intel; the graphics chip tells some of them apart.
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (/intel|amd|radeon|nvidia/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) return "x86_64";
+  } catch {}
+  return "arm64";
+}
+
+async function detect() {
+  const ua = navigator.userAgent, hints = navigator.userAgentData;
+  if (hints?.mobile || /android|iphone|ipad|ipod|cros/i.test(ua)) return null;
+  const os = /windows/i.test(ua) ? "windows" : /macintosh|mac os x/i.test(ua) ? "macos" : /linux|x11/i.test(ua) ? "linux" : null;
+  // iPads present themselves as Macs.
+  if (!os || (os === "macos" && navigator.maxTouchPoints > 1)) return null;
+  let arch;
+  try {
+    const { architecture } = await hints.getHighEntropyValues(["architecture"]);
+    arch = { arm: "arm64", x86: "x86_64" }[architecture];
+  } catch {}
+  const formats = SYSTEMS[os].formats;
+  const format = os === "linux" && /fedora|red hat|centos|suse|mageia/i.test(ua) ? ".rpm" : formats[0];
+  return { os, arch: arch || guessArch(os, ua), format };
+}
+
+function renderDownloads() {
+  const get = $("#get");
+  get.textContent = word("get");
+  get.setAttribute("href", "#download");
+  if (!release) return;
+  let any = false;
+  for (const card of $$("[data-os]")) {
+    const os = card.dataset.os, { archs, formats } = SYSTEMS[os];
+    card.classList.toggle("current", device?.os === os);
+    const groups = [];
+    for (const arch of archs) {
+      const rows = formats.filter((f) => find(os, arch, f)).map((f) => {
+        const a = find(os, arch, f);
+        const row = link("", a.url);
+        const label = formatName(f) + (DISTROS[f] || "");
+        row.setAttribute("aria-label", `${SYSTEMS[os].name} ${archName(os, arch)} ${label}`);
+        row.append(node("span", { textContent: label }), node("small", { textContent: megabytes(a.size) }));
+        return row;
+      });
+      if (rows.length) groups.push(node("h4", { textContent: archName(os, arch) }), ...rows);
+    }
+    $(".packages", card).replaceChildren(...groups);
+    any ||= groups.length > 0;
+  }
+  $("#fallback").hidden = any;
+  const info = [`${fill("version", release.tag)} · `, link(word("notes"), release.url)];
+  const sums = release.assets.find((a) => a.name === "SHA256SUMS");
+  if (sums) info.push(" · ", link(word("sums"), sums.url));
+  $("#version").replaceChildren(...info);
+  $("#version").hidden = false;
+
+  const meta = $("#get-meta");
+  const pick = device && [device.format, ...SYSTEMS[device.os].formats].find((f) => find(device.os, device.arch, f));
+  meta.hidden = !pick;
+  if (!pick) return;
+  const a = find(device.os, device.arch, pick);
+  get.textContent = fill("getFor", SYSTEMS[device.os].name);
+  get.href = a.url;
+  meta.replaceChildren(`${release.tag} · ${archName(device.os, device.arch)} · ${formatName(pick)} · ${megabytes(a.size)}`, link(word("others"), "#download"));
+}
+
+Promise.all([fetch("release.json").then((r) => (r.ok ? r.json() : null)), detect()])
+  .then(([r, d]) => { release = r; device = d; renderDownloads(); })
+  .catch(() => {});
 
 apply(lang);
