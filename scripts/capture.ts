@@ -54,6 +54,7 @@ for (const lang of ["en", "zh"] as const) {
       await app.waitFor(`role:treeitem[${file}]`);
       await app.press(`role:treeitem[${file}]`);
       await app.waitFor(`id:tab:${demo.main}`);
+      await app.waitFor("id:view-pane");
       return app;
     };
     // `rest` is where the pointer waits, away from tooltips.
@@ -62,17 +63,10 @@ for (const lang of ["en", "zh"] as const) {
       await app.wait(700);
       await app.screenshot(`${out}/${name}.png`);
     };
-    const preview = async (app: App) => {
-      await app.press("id:mode-menu");
-      await app.waitFor("id:mode:preview");
-      await app.press("id:mode:preview");
-    };
-
     let app = await start({ scheme: "dark" });
     await app.press(`label:${L.outline}`);
     await shoot(app, "workspace");
     await app.press(`label:${L.outline}`);
-    await preview(app);
     await app.press("id:export-menu");
     await app.waitFor(`text:${say("导出为 {0}").replace("{0}", "PDF")}`);
     await shoot(app, "export", "");
@@ -81,14 +75,13 @@ for (const lang of ["en", "zh"] as const) {
     await app.press(`label:${L.search}`);
     await app.type("id:search-input", demo.search);
     await app.wait(400);
-    await shoot(app, "search", "id:preview");
+    await shoot(app, "search", "id:view-pane");
     app.dispose();
 
     app = await start({ scheme: "dark" }, 340);
-    await preview(app);
     await app.press(`label:${L.archive}`);
     await app.wait(600);
-    await shoot(app, "archive", "id:preview");
+    await shoot(app, "archive", "id:view-pane");
 
     await app.press(`label:${L.settings}`);
     await shoot(app, "general", "");
@@ -104,12 +97,11 @@ for (const lang of ["en", "zh"] as const) {
     app = await start({ scheme: "light" });
     await app.press(`label:${L.outline}`);
     await shoot(app, "light");
-    await preview(app);
     for (const style of STYLES) {
       await app.press("id:style-menu");
       await app.waitFor(`id:style:${style}`);
       await app.press(`id:style:${style}`);
-      await shoot(app, `style-${style}`);
+      await shoot(app, `style-${style}`, "id:view-pane");
     }
     app.dispose();
   }, 180000);
