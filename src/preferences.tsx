@@ -199,6 +199,12 @@ function GeneralPage(props: { prefs: Preferences }) {
         <Divided>
           <InfoRow name={t("打开设置")} value={keymap.label("mod+,")} />
         </Divided>
+        <Divided>
+          <InfoRow name={t("查找")} value={keymap.label("mod+f")} />
+        </Divided>
+        <Divided>
+          <InfoRow name={t("替换")} value={keymap.label("mod+h")} />
+        </Divided>
       </Group>
     </>
   );

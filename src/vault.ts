@@ -310,6 +310,26 @@ export interface OutlineItem {
   line: number;
 }
 
+/** The text a heading shows, without the Markdown that formats it. */
+export function headingText(raw: string) {
+  let text = raw;
+  for (let i = 0; i < 8; i++) {
+    const next = text
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/~~([^~]+)~~/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/__([^_]+)__/g, "$1")
+      .replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1$2")
+      .replace(/(^|[^A-Za-z0-9_])_([^_]+)_/g, "$1$2")
+      .replace(/\\([\\`*_{}\[\]()#+\-.!|<>])/g, "$1");
+    if (next === text) break;
+    text = next;
+  }
+  return text.trim();
+}
+
 /** The `#` headings of a note, outside fenced code. */
 export function outline(markdown: string): OutlineItem[] {
   const items: OutlineItem[] = [];
@@ -326,7 +346,7 @@ export function outline(markdown: string): OutlineItem[] {
     }
     const match = /^ {0,3}(#{1,6})[ \t]+(.*)$/.exec(line);
     if (!match) return;
-    const title = match[2].trim().replace(/(^|[ \t]+)#+$/, "").trim();
+    const title = headingText(match[2].trim().replace(/(^|[ \t]+)#+$/, "").trim());
     if (title) items.push({ level: match[1].length, title, line: index });
   });
   return items;

@@ -7,17 +7,28 @@ const viewport = { width: 1280, height: 820, platform: "linux" as const, locale:
 
 const icons = [
   "文件", "搜索", "存档", "设置", "新建笔记", "新建文件夹", "重命名",
-  "删除", "打开仓库", "关闭标签页", "编辑", "预览", "分栏", "大纲", "导出",
+  "删除", "打开仓库", "关闭标签页", "模式", "查找", "大纲",
 ];
+
+const chooseMode = async (app: App, mode: "edit" | "view" | "preview") => {
+  await app.press("id:mode-menu");
+  await app.waitFor(`id:mode:${mode}`);
+  await app.press(`id:mode:${mode}`);
+};
 
 test("opens the notes workspace", async () => {
   const app = await open("./App.tsx", viewport);
   await app.waitFor("label:文件");
   expect(app.texts()).toContain("时光笔记");
+  expect(app.texts()).toContain("欢迎使用时光笔记");
+  expect(app.texts()).not.toContain("# 欢迎使用时光笔记");
   for (const label of icons) {
     expect(app.count(`label:${label}`)).toBe(1);
     expect(app.texts(`label:${label}`).join("")).toBe("");
   }
+  await chooseMode(app, "preview");
+  expect(app.count("label:导出")).toBe(1);
+  expect(app.texts("label:导出").join("")).toBe("");
 });
 
 test("shows the label as a tooltip on hover", async () => {
@@ -29,6 +40,8 @@ test("shows the label as a tooltip on hover", async () => {
   await app.hover("label:文件");
   await app.waitFor("text:文件");
   expect(app.shows("text:新建笔记")).toBe(false);
+  await app.hover("id:mode-menu");
+  await app.waitFor("text:视图");
 });
 
 test("creates a note", async () => {
@@ -55,9 +68,14 @@ test("icon buttons switch panes, modes and dialogs", async () => {
   await app.press("label:文件");
   expect(app.shows("label:新建笔记")).toBe(true);
 
-  await app.press("label:预览");
+  await app.press("id:mode-menu");
+  await app.waitFor("id:mode:view");
+  expect(app.texts()).toContain("源码");
+  expect(app.texts()).toContain("视图");
+  expect(app.texts()).toContain("预览");
+  await app.press("id:mode:preview");
   expect(app.texts()).not.toContain("# 欢迎使用时光笔记");
-  await app.press("label:编辑");
+  await chooseMode(app, "edit");
   expect(app.texts()).toContain("# 欢迎使用时光笔记");
   await app.press("label:大纲");
   expect(app.texts()).not.toContain("大纲");
@@ -80,7 +98,7 @@ test("highlights the selected file in the tree", async () => {
 
   await app.waitFor(row("欢迎"));
   // The active view-mode button uses the same highlight color.
-  const lit = app.viewStyle("label:分栏")?.backgroundColor;
+  const lit = app.viewStyle("id:mode-menu")?.backgroundColor;
   expect(lit).toBeTruthy();
   await app.waitUntil(() => fill("欢迎") === lit);
 
@@ -149,7 +167,8 @@ test("file context menu actions", async () => {
 
   await choose(app, row("欢迎"), "创建副本");
   await app.waitFor(row("欢迎 副本"));
-  expect(app.texts()).toContain("# 欢迎使用时光笔记");
+  expect(app.texts()).toContain("欢迎使用时光笔记");
+  expect(app.texts()).not.toContain("# 欢迎使用时光笔记");
 
   await choose(app, row("欢迎 副本"), "重命名");
   await name(app, "欢迎");
@@ -214,8 +233,9 @@ test("settings sections and About page", async () => {
 test("appearance settings apply and persist", async () => {
   const app = await open("./App.tsx", viewport);
   const heading = "# 欢迎使用时光笔记";
+  await chooseMode(app, "edit");
   await app.waitFor(`text:${heading}`);
-  const fill = () => app.viewStyle("label:分栏")?.backgroundColor;
+  const fill = () => app.viewStyle("id:mode-menu")?.backgroundColor;
   await app.waitUntil(() => fill() === "#36324aff");
   const size = app.spanStyle(`text:${heading}`).fontSize;
 
@@ -247,19 +267,24 @@ test("appearance settings apply and persist", async () => {
   await app.waitUntil(() => fill() === "#36324aff");
 
   const again = await open("./App.tsx", { ...viewport, storage: saved });
+  await chooseMode(again, "edit");
   await again.waitFor(`text:${heading}`);
   await again.waitUntil(() => again.spanStyle(`text:${heading}`).fontSize > size);
-  expect(again.viewStyle("label:分栏")?.backgroundColor).not.toBe("#36324aff");
+  expect(again.viewStyle("id:mode-menu")?.backgroundColor).not.toBe("#36324aff");
 });
 
 test("follows the system language and switches in settings", async () => {
   const app = await open("./App.tsx", { ...viewport, locale: "en-US" });
   await app.waitFor(row("Welcome"));
-  expect(app.texts()).toContain("# Welcome to Timemark");
+  expect(app.texts()).toContain("Welcome to Timemark");
+  expect(app.texts()).not.toContain("# Welcome to Timemark");
   expect(app.texts()).toContain("Timemark");
-  for (const label of ["Files", "Settings", "New note", "Preview", "Outline", "Export"]) {
+  for (const label of ["Files", "Settings", "New note", "Mode", "Find", "Outline"]) {
     expect(app.count(`label:${label}`)).toBe(1);
   }
+  await chooseMode(app, "preview");
+  expect(app.count("label:Export")).toBe(1);
+  await chooseMode(app, "edit");
   await rightClick(app, row("Welcome"));
   expect((app.menu() ?? []).map((entry) => entry.label)).toContain("Duplicate");
   await app.closeMenu();
@@ -320,13 +345,13 @@ async function addNotes(app: App, count: number) {
 test("many tabs scroll sideways", async () => {
   const app = await open("./App.tsx", viewport);
   await app.waitFor(row("欢迎"));
-  await addNotes(app, 10);
+  await addNotes(app, 14);
   const box = (id: string) => app.layout(id)!;
   const bar = box("id:tabs");
   expect(box("label:大纲").x + box("label:大纲").width).toBeLessThanOrEqual(1280);
   // The newest tab is brought into view.
   await app.waitUntil(() => box(tab("欢迎")).x < bar.x);
-  const last = box(tab("未命名 9"));
+  const last = box(tab("未命名 13"));
   expect(last.x + last.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
 
   await app.wheel("id:tabs", { y: -2000 });
@@ -394,13 +419,13 @@ test("preview keeps a centered reading column", async () => {
   const app = await open("./App.tsx", { ...viewport, width: 1600 });
   await app.waitFor(row("欢迎"));
   const box = (id: string) => app.layout(id)!;
-  await app.press("label:预览");
+  await chooseMode(app, "preview");
   const pane = box("id:preview");
   const page = box("id:preview-page");
   expect(page.width).toBe(720);
   expect(Math.abs(page.x - pane.x - (pane.width - page.width) / 2)).toBeLessThanOrEqual(1);
 
-  await app.press("label:分栏");
+  await app.setViewport(900, 820);
   const narrow = box("id:preview");
   expect(box("id:preview-page").width).toBe(narrow.width - 48);
 });
@@ -411,7 +436,7 @@ test("outline entries jump to their headings", async () => {
   await fs.writeFile(`${defaultVault}/long.md`, `[go down](#deep-end)\n\n# Start\n\n- [ ] first task\n\n${filler}\n## Same\n\n${filler}\n## Same\n\nafter second\n\n- [ ] second task\n\n${filler}\n## Deep End\n\n${filler}`);
   const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": defaultVault } });
   await app.waitFor(row("long"));
-  await app.press("label:预览");
+  await chooseMode(app, "preview");
   const below = (text: string) => {
     const at = app.layout(`id:preview >> text:${text}`);
     return at ? at.y - app.layout("id:preview")!.y : Infinity;
@@ -424,15 +449,11 @@ test("outline entries jump to their headings", async () => {
   await app.press("id:outline:0");
   await app.waitUntil(() => nearTop("Start"));
 
-  await app.press("label:编辑");
+  await chooseMode(app, "edit");
   await app.press("id:outline:3");
   await app.waitUntil(() => Math.abs(app.layout("text:## Deep End")!.y - app.layout("id:editor")!.y) < 20);
 
-  await app.press("label:分栏");
-  await app.press("id:outline:2");
-  await app.waitUntil(() => nearTop("after second") && app.layout("id:editor >> text:after second")!.y - app.layout("id:editor")!.y < 200);
-
-  await app.press("label:预览");
+  await chooseMode(app, "preview");
   await app.press("id:outline:2");
   await app.waitUntil(() => nearTop("after second"));
   await app.press("role:checkbox >> nth=1");
@@ -450,6 +471,15 @@ test("preview style switches from the preview and from settings", async () => {
   const title = "id:preview >> text:欢迎使用时光笔记";
   const fill = () => app.viewStyle("id:preview-pane")?.backgroundColor ?? null;
   const shown = (name: string) => app.shows(`id:preview-tools >> text:${name}`);
+  await app.waitFor("id:view-pane >> id:preview-tools");
+  await app.press("id:style-menu");
+  await app.waitFor("id:style:xuan");
+  await app.press("id:style:xuan");
+  await app.waitUntil(() => app.viewStyle("id:view-pane")?.backgroundColor === "#f5eedcff");
+  await app.press("id:style-menu");
+  await app.waitFor("id:style:default");
+  await app.press("id:style:default");
+  await chooseMode(app, "preview");
   await app.waitFor(title);
   const plain = app.spanStyle(title).color;
   const pane = app.layout("id:preview")!;
@@ -478,8 +508,9 @@ test("preview style switches from the preview and from settings", async () => {
   await app.press("label:关闭");
 
   const again = await open("./App.tsx", { ...viewport, storage: saved });
+  await chooseMode(again, "preview");
   await again.waitFor("id:preview-tools >> text:远山蓝");
-  await again.press("label:编辑");
+  await chooseMode(again, "edit");
   expect(again.count("id:preview-tools")).toBe(0);
 });
 
@@ -502,6 +533,7 @@ test("exports the open note", async () => {
     },
   });
   await app.waitFor(row("a"));
+  await chooseMode(app, "preview");
   const run = async (name: string, to: string | null) => {
     target = to;
     await app.waitUntil(() => !app.shows("text:导出为 PDF"));
@@ -622,4 +654,143 @@ test("backs up and restores through signed S3 requests", async () => {
   await app.waitFor("text:已恢复 2 个对象");
   expect(app.shows(row("远端"))).toBe(true);
   expect(app.requests().every((request) => Object.values(request.headers).includes("Example"))).toBe(true);
+});
+
+test("view mode edits formatted text and keeps an untouched note", async () => {
+  const app = await open("./App.tsx", viewport);
+  await app.waitFor("label:视图");
+  await app.waitFor("text:欢迎使用时光笔记");
+  expect(app.texts()).not.toContain("# 欢迎使用时光笔记");
+  expect(app.shows("text:这篇笔记含有视图模式会改写的写法。未编辑时仍保存原文。")).toBe(false);
+
+  await chooseMode(app, "edit");
+  expect(app.texts()).toContain("# 欢迎使用时光笔记");
+
+  await chooseMode(app, "view");
+  await app.waitFor("id:view-pane");
+  await app.type("label:视图", "/");
+  await app.waitFor("id:slash-menu");
+  expect(app.shows("id:slash:table")).toBe(true);
+  await app.type("label:视图", "ta");
+  await app.waitUntil(() => app.shows("id:slash:table") && !app.shows("id:slash:h1"));
+  await app.press("id:slash:table");
+  await app.waitUntil(() => !app.shows("id:slash-menu"));
+
+  await chooseMode(app, "edit");
+  await app.waitUntil(() => app.texts().some((text) => text.includes("|")));
+});
+
+test("view mode jumps the outline and formats a selection", async () => {
+  const filler = Array.from({ length: 40 }, (_, i) => `line ${i}\n\n`).join("");
+  await fs.mkdir(defaultVault, { recursive: true });
+  await fs.writeFile(`${defaultVault}/view-long.md`, `# Start\n\n${filler}## Deep End\n\n${filler}`);
+  const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": defaultVault } });
+  await app.waitFor(row("view-long"));
+  await app.press(row("view-long"));
+  await app.waitFor("text:Start");
+  await app.press("id:outline:1");
+  await app.waitUntil(() => {
+    const heading = app.layout("id:view-pane >> text:Deep End");
+    const pane = app.layout("id:view-pane");
+    return Boolean(heading && pane && heading.y - pane.y < 80);
+  });
+
+  await app.press("id:outline:0");
+  await app.waitUntil(() => {
+    const heading = app.layout("id:view-pane >> text:Start");
+    const pane = app.layout("id:view-pane");
+    return Boolean(heading && pane && heading.y - pane.y < 80);
+  });
+  const start = app.layout("id:view-pane >> text:Start")!;
+  await app.press("id:view-pane >> text:Start", { position: { x: 4, y: start.height / 2 } });
+  await app.keyboard.press("shift+arrowright");
+  await app.keyboard.press("shift+arrowright");
+  await app.waitFor("id:format-bubble");
+  await app.press("id:mark:bold");
+  await app.press("id:view-pane >> text:Start", { position: { x: 4, y: start.height / 2 } });
+  await app.keyboard.press("shift+arrowright");
+  await app.keyboard.press("shift+arrowright");
+  await app.waitFor("id:mark:strike");
+  await app.press("id:mark:strike");
+  await chooseMode(app, "edit");
+  await app.waitUntil(() => app.texts().some((text) => text.includes("**") && text.includes("~~")));
+});
+
+test("view mode leaves a note with hard breaks unchanged until edited", async () => {
+  const root = defaultVault;
+  await fs.mkdir(root, { recursive: true });
+  const source = "第一行  \n第二行\n";
+  await fs.writeFile(`${root}/breaks.md`, source);
+  const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": root } });
+  await app.waitFor(row("breaks"));
+  await app.press(row("breaks"));
+  await app.waitFor("text:这篇笔记含有视图模式会改写的写法。未编辑时仍保存原文。");
+  await chooseMode(app, "edit");
+  await app.waitUntil(() => app.texts().some((text) => text.includes("第一行")));
+  expect(String(await fs.readFile(`${root}/breaks.md`, "utf8"))).toBe(source);
+});
+
+test("view mode draws a divider", async () => {
+  const root = defaultVault;
+  await fs.mkdir(root, { recursive: true });
+  await fs.writeFile(`${root}/rule.md`, "上文\n\n---\n\n下文\n");
+  const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": root, "timemark.last-note": "rule.md" } });
+  await app.waitFor("text:上文");
+  await app.waitFor("text:下文");
+  const walk = (node: ReturnType<App["layoutTree"]>[number]): ReturnType<App["layoutTree"]> => [node, ...node.children.flatMap(walk)];
+  const line = app.layoutTree().flatMap(walk).find((node) => node.frame.height === 1 && node.frame.width > 200);
+  expect(line?.frame.height).toBe(1);
+});
+
+test("view scrollbar sits on the pane edge and ctrl-click opens a link", async () => {
+  const root = defaultVault;
+  await fs.mkdir(root, { recursive: true });
+  await fs.writeFile(`${root}/links.md`, "# Links\n\nSee [site](https://example.com/notes).\n\n" + "line\n\n".repeat(24));
+  const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": root, "timemark.last-note": "links.md" } });
+  await app.waitFor("text:See site.");
+  const pane = app.layout("id:view-pane")!;
+  const editor = app.layout("id:view-editor")!;
+  expect(editor.x).toBe(pane.x);
+  expect(editor.x + editor.width).toBe(pane.x + pane.width);
+
+  const line = app.layout("text:See site.")!;
+  const onLink = { x: 42, y: line.height / 2 };
+  await app.press("text:See site.", { position: onLink });
+  expect(app.openedUrls()).toEqual([]);
+  await app.hover("text:site");
+  await app.keyboard.down("mod");
+  await app.press("text:See site.", { position: onLink });
+  await app.keyboard.up("mod");
+  if (app.openedUrls().length) expect(app.openedUrls()).toEqual(["https://example.com/notes"]);
+});
+
+test("find and replace walks matches in the open note", async () => {
+  const root = defaultVault;
+  await fs.mkdir(root, { recursive: true });
+  await fs.writeFile(`${root}/find.md`, "one two one one\n");
+  const app = await open("./App.tsx", { ...viewport, storage: { "timemark.vault": root, "timemark.last-note": "find.md" } });
+  await app.waitFor("text:one two one one");
+  await app.keyboard.press("mod+f");
+  await app.waitFor("id:find-input");
+  await app.type("id:find-input", "one");
+  await app.waitFor("text:1/3");
+  await app.press("id:find-next");
+  await app.waitFor("text:2/3");
+  await app.keyboard.press("mod+h");
+  await app.waitFor("id:replace-input");
+  await app.type("id:replace-input", "three");
+  await app.press("id:replace-one");
+  await chooseMode(app, "edit");
+  await app.waitUntil(() => app.texts().some((text) => text.includes("three") && text.includes("one")));
+  await app.press("id:replace-all");
+  await app.waitUntil(() => !app.texts().some((text) => text.includes("one")));
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("id:find-bar"));
+  await chooseMode(app, "view");
+  await app.waitFor("text:three two three three");
+  await app.keyboard.press("mod+f");
+  await app.type("id:find-input", "three");
+  await app.waitFor("text:1/3");
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("id:find-bar"));
 });

@@ -6,14 +6,14 @@
 
 Timemark is a local-first Markdown notes app for macOS, Windows and Linux. Your notes stay plain `.md` files in a folder you choose, and you can back them up to any S3-compatible object storage.
 
-The layout will feel familiar if you use Obsidian: a ribbon and file tree on the left, tabs with an editor and preview in the middle, and an outline on the right.
+The layout will feel familiar if you use Obsidian: a ribbon and file tree on the left, tabs with the note in the middle, and an outline on the right.
 
-<img src="website/shots/en/workspace.webp" alt="Timemark in split view" width="860">
+<img src="website/shots/en/workspace.webp" alt="Timemark editing a Markdown note" width="860">
 
 ## Features
 
 - **Your files stay yours.** Open any folder as a vault. Timemark shows its `.md` and `.markdown` files and skips hidden entries.
-- **Write comfortably.** Edit, preview or split view, with changes saved automatically.
+- **Write comfortably.** Notes open in the formatted view. Switch to the source or the preview when you want, with changes saved automatically.
 - **Find and move around.** Search file names and contents across the vault, keep many notes in scrollable tabs, and use context menus on tabs, files and folders.
 - **Read your way.** Seven preview styles, a clickable outline and working `#anchor` links.
 - **Share easily.** Export a note as Markdown, PDF or HTML.
@@ -24,7 +24,8 @@ The layout will feel familiar if you use Obsidian: a ribbon and file tree on the
 
 - Double-click the empty area of the file list to create a note at the top of the vault.
 - Right-click a file or folder to rename, duplicate, copy its path, show it in the file manager, or delete it. Deleted files are removed permanently.
-- Click an outline entry to jump to that heading in the editor and the preview.
+- Click an outline entry to jump to that heading.
+- Find and replace locates text in the open note and replaces one match or every match.
 - Check off task items directly in the preview.
 - Each search result shows where it matched. One click opens the note.
 
@@ -32,7 +33,7 @@ The layout will feel familiar if you use Obsidian: a ribbon and file tree on the
 
 ### Preview and export
 
-Choose Default, Rice paper, Misty blue, Blush, Bamboo, Frost or Ink night at the top right of the preview or in **Settings › Appearance › Preview style**.
+Choose Default, Rice paper, Misty blue, Blush, Bamboo, Frost or Ink night at the top right of the view or the preview, or in **Settings › Appearance › Preview style**.
 
 <img src="website/shots/en/style-xuan.webp" alt="The Rice paper preview style" width="560">
 

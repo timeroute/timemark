@@ -66,8 +66,8 @@ const ZH = {
   close: "关闭",
   enlarge: "放大截图：",
   pageTitle: "时光笔记 · 本地优先的 Markdown 笔记",
-  "alt-workspace": "时光笔记分栏视图，Markdown 编辑器与预览并排显示",
-  "alt-light": "时光笔记分栏视图，Markdown 编辑器与预览并排显示",
+  "alt-workspace": "时光笔记正在编辑一篇 Markdown 笔记",
+  "alt-light": "浅色主题下的时光笔记",
   "alt-search": "侧栏中列出的搜索结果",
   "alt-style": "以所选预览风格显示的笔记",
   "alt-export": "预览页面上方展开的导出菜单",
@@ -92,7 +92,7 @@ const EN = {
   enlarge: "Enlarge screenshot: ",
   pageTitle: document.title,
   "alt-archive": "Remote objects listed in the sidebar",
-  "alt-light": "时光笔记in split view in the light theme",
+  "alt-light": "Timemark in the light theme",
 };
 
 const SIZES = { vault: [800, 600] };

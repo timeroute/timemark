@@ -1,11 +1,14 @@
 // Timemark: a Markdown notes app with a local vault and S3 archive.
 import { type Message, msg, setLanguage, t } from "./src/i18n";
 import { cleanup, colorScheme, computed, effect, keymap, mount, openUrl, Scroll, type ScrollRef, type Signal, signal, Text, untracked, View, type ViewRef } from "nsh";
-import { Button, Editor, type EditorRef, Input, ResizablePanel, ResizablePanelGroup, TextView, Tree } from "nsh/base";
+import { Button, Editor, type EditorRef, Input, Menu, MenuItem, ResizablePanel, ResizablePanelGroup, TextView, type TextViewRef, Tree } from "nsh/base";
+import { FindBar } from "./src/findbar";
+import { findRanges, replaceRanges } from "./src/find";
+import { NoteView, type ViewFind } from "./src/view";
 import { currentWindow } from "nsh/desktop";
 import { anchors, findAnchor, type Section, sections } from "./src/anchors";
 import * as appearance from "./src/appearance";
-import { Icon, IconButton, icons } from "./src/icons";
+import { Hint, Icon, IconButton, icons } from "./src/icons";
 import { chosenPaper, paperFor, recolor, styledPreview } from "./src/paper";
 import { Modal, Preferences, PreferencesDialog } from "./src/preferences";
 import { PreviewTools } from "./src/preview";
@@ -14,7 +17,7 @@ import { type NameKind, Session } from "./src/session";
 import * as vault from "./src/vault";
 
 type Pane = "files" | "search" | "archive";
-type ViewMode = "edit" | "preview" | "split";
+type ViewMode = "edit" | "view" | "preview";
 
 function App() {
   const session = signal<Session | null>(null);
@@ -53,7 +56,7 @@ function Workspace(props: { session: Session }) {
     "mod+s": () => void session.save(),
     "mod+,": () => prefs.show(),
     "mod+n": () => session.createHere("note"),
-  });
+  }, { when: "always", overFocused: true });
 
   const showArchive = async () => {
     pane.set("archive");
@@ -257,9 +260,9 @@ function FilesPane(props: { session: Session }) {
 }
 
 const MODES: [ViewMode, string, Message][] = [
-  ["edit", icons.edit, msg("编辑")],
+  ["edit", icons.edit, msg("源码")],
+  ["view", icons.view, msg("视图")],
   ["preview", icons.preview, msg("预览")],
-  ["split", icons.split, msg("分栏")],
 ];
 
 const LIT = "bg-accent text-accent-foreground";
@@ -311,26 +314,68 @@ function Tabs(props: { session: Session; showFiles: () => void }) {
 
 function Main(props: { session: Session; showFiles: () => void }) {
   const session = props.session;
-  const mode = signal<ViewMode>("split");
+  const mode = signal<ViewMode>("view");
   const outlineOpen = signal(true);
+  const findOpen = signal(false);
+  const replaceOpen = signal(false);
   const opened = computed(() => session.active() !== null);
   const headings = computed(() => vault.outline(session.content()));
+  const current = () => MODES.find(([value]) => value === mode())!;
   let jump = (_index: number) => {};
+  const openFind = (replace: boolean) => {
+    if (!opened()) return;
+    findOpen.set(true);
+    if (replace) replaceOpen.set(true);
+  };
+  keymap.bind({
+    "mod+f": () => openFind(false),
+    "mod+h": () => openFind(true),
+  }, { when: "always", overFocused: true });
 
   return (
     <View class="flex-1">
       <View class="h-[40px] shrink-0 flex-row items-center border-b border-border bg-card">
         <Tabs session={session} showFiles={() => props.showFiles()} />
         <View class="shrink-0 flex-row items-center gap-1 px-2">
-          {MODES.map(([value, icon, label]) => (
-            <IconButton
-              icon={icon}
-              label={t(label)}
-              selected={mode() === value}
-              tone={mode() === value ? LIT : undefined}
-              onPress={() => mode.set(value)}
-            />
-          ))}
+          <Menu
+            align="end"
+            offset={4}
+            popupClass="min-w-[160px] p-1 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg"
+            trigger={
+              <View
+                testID="mode-menu"
+                accessibilityLabel={t("模式")}
+                tooltip={<Hint label={t(current()[2])} placement="bottom" />}
+                class={`w-[28px] h-[28px] items-center justify-center rounded-[6px] cursor-pointer ${LIT}`}
+              >
+                <Icon of={current()[1]} size={16} />
+              </View>
+            }
+          >
+            {MODES.map(([value, icon, label]) => (
+              <MenuItem
+                testID={`mode:${value}`}
+                role="menuitemradio"
+                checked={mode() === value}
+                onSelect={() => mode.set(value)}
+                class="h-[30px] px-2 gap-2 flex-row items-center rounded-md cursor-pointer focus:bg-muted hover:bg-muted"
+              >
+                <Icon of={icon} size={15} />
+                <Text class="flex-1 text-[13px]">{t(label)}</Text>
+                <If when={mode() === value}>
+                  <View class="text-primary">
+                    <Icon of={icons.check} size={14} />
+                  </View>
+                </If>
+              </MenuItem>
+            ))}
+          </Menu>
+          <IconButton
+            testID="find-open"
+            icon={icons.search}
+            label={t("查找")}
+            onPress={() => openFind(false)}
+          />
           <IconButton
             icon={icons.outline}
             label={t("大纲")}
@@ -349,7 +394,13 @@ function Main(props: { session: Session; showFiles: () => void }) {
             </View>
           }
         >
-          <NoteArea session={session} mode={mode} bind={(to) => (jump = to)} />
+          <NoteArea
+            session={session}
+            mode={mode}
+            bind={(to) => (jump = to)}
+            findOpen={findOpen}
+            replaceOpen={replaceOpen}
+          />
         </If>
         <If when={outlineOpen()}>
           <View class="w-[200px] border-l border-border bg-card p-3 gap-1">
@@ -377,8 +428,20 @@ function Main(props: { session: Session; showFiles: () => void }) {
   );
 }
 
-function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump: (index: number) => void) => void }) {
-  const { session, mode } = props;
+function NoteArea(props: {
+  session: Session;
+  mode: Signal<ViewMode>;
+  bind: (jump: (index: number) => void) => void;
+  findOpen: Signal<boolean>;
+  replaceOpen: Signal<boolean>;
+}) {
+  const { session, mode, findOpen, replaceOpen } = props;
+  const query = signal("");
+  const replacement = signal("");
+  const caseSensitive = signal(false);
+  const found = signal({ count: 0, current: null as number | null });
+  let viewFind: ViewFind | undefined;
+  let sourceSearch = { count: 0, current: null as number | null };
   const look = session.look;
   const styles = computed(() => styledPreview(look()));
   const scheme = () => (colorScheme() === "dark" ? "dark" : "light");
@@ -387,6 +450,7 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
   let timer: number | undefined;
   let editorRef: EditorRef | undefined;
   let showBlock = (_block: number) => {};
+  let jumpView = (_index: number) => {};
   cleanup(() => clearTimeout(timer));
 
   const jump = (index: number, known?: ReturnType<typeof anchors>) => {
@@ -394,7 +458,11 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
     const items = vault.outline(text);
     const item = items[index];
     if (!item) return;
-    if (editorRef && mode() !== "preview") {
+    if (mode() === "view") {
+      jumpView(index);
+      return;
+    }
+    if (editorRef && mode() === "edit") {
       const at = { line: item.line, column: 0 };
       editorRef.revealPosition(at, false);
       editorRef.setSelections([{ anchor: at, head: at }]);
@@ -406,6 +474,139 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
     }
   };
   props.bind(jump);
+
+  const previewTexts = new Map<number, TextViewRef>();
+  const previewHits = computed(() => {
+    if (!findOpen() || mode() !== "preview" || !query()) return [];
+    const hits: { part: number; range: { start: number; end: number } }[] = [];
+    sections(session.content()).forEach((part, index) => {
+      for (const range of findRanges(TextView.plainText(part.document), query(), caseSensitive())) hits.push({ part: index, range });
+    });
+    return hits;
+  });
+
+  const revealPreview = (index: number) => {
+    const hit = previewHits()[index];
+    if (!hit) return;
+    previewTexts.get(hit.part)?.revealRange(hit.range);
+  };
+
+  const syncFind = (jump: boolean) => {
+    if (!findOpen() || !query()) {
+      found.set({ count: 0, current: null });
+      if (mode() === "view") viewFind?.apply("", caseSensitive(), replacement(), false);
+      return;
+    }
+    if (mode() === "edit") {
+      if (jump) void selectSourceMatch();
+      else found.set(sourceSearch);
+      return;
+    }
+    if (mode() === "view") {
+      const state = viewFind?.apply(query(), caseSensitive(), replacement(), jump);
+      if (state) found.set(state);
+      return;
+    }
+    const hits = previewHits();
+    const current = hits.length ? Math.min(found().current ?? 0, hits.length - 1) : null;
+    found.set({ count: hits.length, current });
+    if (jump && current != null) revealPreview(current);
+  };
+
+  effect(() => {
+    findOpen();
+    mode();
+    query();
+    caseSensitive();
+    untracked(() => syncFind(true));
+  });
+  effect(() => {
+    session.content();
+    if (!findOpen()) return;
+    untracked(() => syncFind(false));
+  });
+
+  const selectSourceMatch = async () => {
+    const editor = editorRef;
+    const needle = query();
+    if (!editor || !needle) return;
+    const ranges = findRanges(session.content(), needle, caseSensitive());
+    if (!ranges.length) {
+      found.set({ count: 0, current: null });
+      return;
+    }
+    const selections = await editor.selections();
+    const primary = selections[selections.length - 1];
+    const anchor = primary ? await editor.positionToOffset(primary.anchor) : 0;
+    const head = primary ? await editor.positionToOffset(primary.head) : 0;
+    const from = Math.min(anchor, head);
+    const to = Math.max(anchor, head);
+    const exact = ranges.findIndex((range) => range.start === from && range.end === to);
+    const ahead = ranges.findIndex((range) => range.start >= from);
+    const index = exact >= 0 ? exact : ahead >= 0 ? ahead : 0;
+    const range = ranges[index];
+    const start = await editor.offsetToPosition(range.start);
+    const end = await editor.offsetToPosition(range.end);
+    editor.setSelections([{ anchor: start, head: end }]);
+    editor.revealPosition(end, true);
+    found.set({ count: ranges.length, current: index });
+  };
+
+  const stepFind = (delta: number) => {
+    if (!found().count) return;
+    if (mode() === "edit") {
+      editorRef?.run(delta > 0 ? "findNext" : "findPrevious");
+      found.set(sourceSearch);
+      return;
+    }
+    if (mode() === "view") {
+      const state = delta > 0 ? viewFind?.next() : viewFind?.prev();
+      if (state) found.set(state);
+      return;
+    }
+    const count = found().count;
+    const current = ((found().current ?? 0) + delta + count) % count;
+    found.set({ count, current });
+    revealPreview(current);
+  };
+
+  const replaceOne = () => {
+    if (mode() === "preview") {
+      const current = found().current;
+      if (current == null) return;
+      const next = replaceRanges(session.content(), query(), replacement(), caseSensitive(), current);
+      if (next.count && session.edit(next.text)) void session.flush();
+      return;
+    }
+    if (mode() === "edit") {
+      editorRef?.replace(replacement());
+      return;
+    }
+    const state = viewFind?.replace(replacement());
+    if (state) found.set(state);
+  };
+
+  const replaceEvery = () => {
+    if (mode() === "preview") {
+      const next = replaceRanges(session.content(), query(), replacement(), caseSensitive(), null);
+      if (next.count && session.edit(next.text)) void session.flush();
+      return;
+    }
+    if (mode() === "edit") {
+      void editorRef?.replaceAll(replacement()).then(() => found.set(sourceSearch));
+      return;
+    }
+    const state = viewFind?.replaceAll(replacement());
+    if (state) found.set(state);
+  };
+
+  const closeFind = () => {
+    findOpen.set(false);
+    replaceOpen.set(false);
+    query.set("");
+    found.set({ count: 0, current: null });
+    if (mode() === "view") viewFind?.clear();
+  };
 
   const follow = (url: string) => {
     if (!url.startsWith("#")) {
@@ -426,6 +627,11 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
       testID="editor"
       class="flex-1"
       value={session.content()}
+      search={findOpen() && query() ? { query: query(), caseSensitive: caseSensitive() } : null}
+      onSearchChange={(event) => {
+        sourceSearch = { count: event.result.count, current: event.result.current ?? null };
+        if (mode() === "edit") found.set(sourceSearch);
+      }}
       language="markdown"
       fontFamily={appearance.editorFamily(look()) ?? "monospace"}
       fontSize={look().editor_size}
@@ -440,28 +646,12 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
     />
   );
   const preview = () => {
-    // A long note is read again once typing pauses.
-    const LARGE = 8000;
-    const settled = signal(untracked(session.content));
-    let note = untracked(session.active);
-    effect(() => {
-      const text = session.content();
-      const path = session.active();
-      if (path !== note || text.length < LARGE || mode() === "preview") {
-        note = path;
-        settled.set(text);
-        return;
-      }
-      const later = setTimeout(() => settled.set(text), 150);
-      return () => clearTimeout(later);
-    });
     let last: Section[] = [];
-    const parts = computed(() => (last = sections(settled(), last)));
+    const parts = computed(() => (last = sections(session.content(), last)));
     const views = new Map<number, ViewRef>();
     let scroll: ScrollRef | undefined;
     let page: ViewRef | undefined;
     showBlock = async (block) => {
-      settled.set(session.content());
       const all = parts();
       let index = all.length - 1;
       while (index > 0 && all[index].start > block) index--;
@@ -480,7 +670,10 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
               <Each of={parts()} key="index">
                 {(part, index) => {
                   const at = untracked(index);
-                  cleanup(() => views.delete(at));
+                  cleanup(() => {
+                    views.delete(at);
+                    previewTexts.delete(at);
+                  });
                   const shown = computed(() => {
                     const style = chosen();
                     return style ? recolor(part().document, style, scheme()) : part().document;
@@ -488,9 +681,18 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
                   return (
                     <View ref={(ref) => views.set(at, ref)} style={{ marginTop: part().gap }}>
                       <TextView
+                        ref={(ref) => previewTexts.set(at, ref)}
                         document={shown()}
                         styles={styles()}
                         selectable
+                        searchMatches={previewHits().filter((hit) => hit.part === at).map((hit) => hit.range)}
+                        currentSearchMatch={(() => {
+                          const current = found().current;
+                          if (current == null) return null;
+                          const hit = previewHits()[current];
+                          if (!hit || hit.part !== at) return null;
+                          return previewHits().filter((item) => item.part === at).findIndex((item) => item.range.start === hit.range.start);
+                        })()}
                         onLinkPress={(e) => follow(e.url)}
                         onTaskPress={(e) => {
                           const task = part().tasks + e.index;
@@ -510,14 +712,39 @@ function NoteArea(props: { session: Session; mode: Signal<ViewMode>; bind: (jump
 
   return (
     <View class="flex-1 min-w-0">
-      <If when={mode() === "edit"}>{editor()}</If>
-      <If when={mode() === "preview"}>{preview()}</If>
-      <If when={mode() === "split"}>
-        <ResizablePanelGroup axis="horizontal" class="flex-1" handleClass="bg-border">
-          <ResizablePanel>{editor()}</ResizablePanel>
-          <ResizablePanel>{preview()}</ResizablePanel>
-        </ResizablePanelGroup>
+      <If when={findOpen()}>
+        <FindBar
+          query={query()}
+          replacement={replacement()}
+          replace={replaceOpen()}
+          caseSensitive={caseSensitive()}
+          count={found().count}
+          current={found().current}
+          canReplace={found().count > 0}
+          onQuery={(value) => query.set(value)}
+          onReplacement={(value) => replacement.set(value)}
+          onCase={() => caseSensitive.update((on) => !on)}
+          onNext={() => stepFind(1)}
+          onPrev={() => stepFind(-1)}
+          onReplace={replaceOne}
+          onReplaceAll={replaceEvery}
+          onToggleReplace={() => replaceOpen.update((open) => !open)}
+          onClose={closeFind}
+        />
       </If>
+      <If when={mode() === "edit"}>{editor()}</If>
+      <If when={mode() === "view"}>
+        <NoteView
+          session={session}
+          look={look}
+          bind={(to) => (jumpView = to)}
+          bindFind={(find) => {
+            viewFind = find ?? undefined;
+            if (find && findOpen() && query()) found.set(find.apply(query(), caseSensitive(), replacement()));
+          }}
+        />
+      </If>
+      <If when={mode() === "preview"}>{preview()}</If>
     </View>
   );
 }

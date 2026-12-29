@@ -3,7 +3,7 @@ export interface Demo {
   main: string;
   second: string;
   search: string;
-  labels: Record<"search" | "archive" | "settings" | "preview" | "outline" | "appearance" | "vault" | "general", string>;
+  labels: Record<"search" | "archive" | "settings" | "outline" | "appearance" | "vault" | "general", string>;
   files: Record<string, string>;
 }
 
@@ -12,7 +12,7 @@ export const DEMO: Record<"en" | "zh", Demo> = {
     main: "Travel/Weekend in the hills.md",
     second: "Reading list.md",
     search: "trail",
-    labels: { search: "Search", archive: "Archive", settings: "Settings", preview: "Preview", outline: "Outline", appearance: "Appearance", vault: "Vault", general: "General" },
+    labels: { search: "Search", archive: "Archive", settings: "Settings", outline: "Outline", appearance: "Appearance", vault: "Vault", general: "General" },
     files: {
       "Travel/Weekend in the hills.md": `# Weekend in the hills
 
@@ -61,7 +61,7 @@ Pick ten photos and write down what the evening sounded like.
     main: "旅行/山中周末.md",
     second: "读书清单.md",
     search: "山路",
-    labels: { search: "搜索", archive: "存档", settings: "设置", preview: "预览", outline: "大纲", appearance: "外观", vault: "仓库", general: "通用" },
+    labels: { search: "搜索", archive: "存档", settings: "设置", outline: "大纲", appearance: "外观", vault: "仓库", general: "通用" },
     files: {
       "旅行/山中周末.md": `# 山中周末
 

@@ -1,5 +1,8 @@
 import { expect, test } from "nsh/test";
 import { anchors, findAnchor, sections } from "./anchors";
+import { findRanges, replaceRanges } from "./find";
+import { headingPositions, viewKeeps, viewMarkdown } from "./view";
+import { createRichEditor, StarterKit, TableKit } from "nsh/base";
 import { cssFamily, DEFAULT_LOOK, normalize, parseHex, themeFor } from "./appearance";
 import { readFaces } from "./fonts";
 import { pickLanguage, setLanguage, t } from "./i18n";
@@ -56,6 +59,11 @@ test("markdown helpers", () => {
     { level: 2, title: "B", line: 1 },
     { level: 3, title: "C", line: 6 },
   ]);
+  expect(vault.outline("## **1\\.** 平台定位\n### 2\\. 模块与功能细化\n#### 看 `code` 和 [链接](https://example.com)")).toEqual([
+    { level: 2, title: "1. 平台定位", line: 0 },
+    { level: 3, title: "2. 模块与功能细化", line: 1 },
+    { level: 4, title: "看 code 和 链接", line: 2 },
+  ]);
   const md = "Setext\n---\n\n> # quoted\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n---\n\n```\ncode\n\n```\n\n## Same **x**\n\n## Same **x**";
   const list = anchors(md, vault.outline(md));
   expect(list.map((a) => a.item)).toEqual([-1, -1, 0, 1]);
@@ -65,6 +73,19 @@ test("markdown helpers", () => {
   expect(sections("- [ ] a\n\n> - [x] b\n\n# H")[1].tasks).toBe(2);
   expect(findAnchor(anchors("# 中文 标题", []), "#" + encodeURIComponent("中文-标题"))?.block).toBe(0);
   expect(vault.wordCount("你 好\n😀")).toBe(3);
+  expect(findRanges("Alpha alpha", "alpha", false)).toEqual([{ start: 0, end: 5 }, { start: 6, end: 11 }]);
+  expect(replaceRanges("Alpha alpha", "alpha", "beta", false, 1)).toEqual({ text: "Alpha beta", count: 1 });
+  expect(replaceRanges("Alpha alpha", "alpha", "beta", true, null)).toEqual({ text: "Alpha beta", count: 1 });
+});
+
+test("view markdown", () => {
+  const welcome = "# 欢迎\n\n正文\n";
+  expect(viewKeeps(welcome)).toBe(true);
+  expect(viewKeeps("第一行  \n第二行\n")).toBe(false);
+  expect(viewMarkdown("- [ ] todo\n")).toBe("- [ ] todo\n");
+  const editor = createRichEditor({ extensions: [StarterKit, TableKit], content: "# Start\n\npara\n\n## Deep End\n", format: "markdown" });
+  expect(headingPositions(editor.getJSON())).toEqual([0, 13]);
+  editor.dispose();
 });
 
 test("signs the AWS get-vanilla example", () => {

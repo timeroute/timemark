@@ -48,7 +48,7 @@ for (const lang of ["en", "zh"] as const) {
           "GET https://s3.example.com/my-notes?*": { body: `<ListBucketResult>${objects.join("")}</ListBucketResult>` },
         },
       });
-      await app.waitFor("id:style-menu");
+      await app.waitFor("id:files-area");
       const [folder, file] = demo.main.replace(".md", "").split("/");
       await app.press(`role:treeitem[${folder}]`);
       await app.waitFor(`role:treeitem[${file}]`);
@@ -62,12 +62,17 @@ for (const lang of ["en", "zh"] as const) {
       await app.wait(700);
       await app.screenshot(`${out}/${name}.png`);
     };
+    const preview = async (app: App) => {
+      await app.press("id:mode-menu");
+      await app.waitFor("id:mode:preview");
+      await app.press("id:mode:preview");
+    };
 
     let app = await start({ scheme: "dark" });
     await app.press(`label:${L.outline}`);
     await shoot(app, "workspace");
     await app.press(`label:${L.outline}`);
-    await app.press(`label:${L.preview}`);
+    await preview(app);
     await app.press("id:export-menu");
     await app.waitFor(`text:${say("导出为 {0}").replace("{0}", "PDF")}`);
     await shoot(app, "export", "");
@@ -80,7 +85,7 @@ for (const lang of ["en", "zh"] as const) {
     app.dispose();
 
     app = await start({ scheme: "dark" }, 340);
-    await app.press(`label:${L.preview}`);
+    await preview(app);
     await app.press(`label:${L.archive}`);
     await app.wait(600);
     await shoot(app, "archive", "id:preview");
@@ -99,7 +104,7 @@ for (const lang of ["en", "zh"] as const) {
     app = await start({ scheme: "light" });
     await app.press(`label:${L.outline}`);
     await shoot(app, "light");
-    await app.press(`label:${L.preview}`);
+    await preview(app);
     for (const style of STYLES) {
       await app.press("id:style-menu");
       await app.waitFor(`id:style:${style}`);
