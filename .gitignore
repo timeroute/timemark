@@ -1,0 +1,59 @@
+# NSH generated files (types, bundles, test state, default package output)
+.nsh/
+
+# Build output and packages
+/target/
+/dist/
+/out/
+*.tsbuildinfo
+node_modules/
+*.nshpkg
+*.AppImage
+*.deb
+*.rpm
+*.flatpak
+*.exe
+*.msix
+Timemark*.tar.gz
+Timemark*.zip
+
+# Tests and logs
+/coverage/
+lcov.info
+*.log
+junit*.xml
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials.json
+storage.json
+
+# Local scratch vaults and exports
+/tmp/
+/scratch/
+/vault/
+
+# Editors and agents
+.idea/
+.vscode/
+.zed/
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+
+# Operating systems
+.DS_Store
+._*
+.directory
+.Trash-*
+Thumbs.db
+desktop.ini

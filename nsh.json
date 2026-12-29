@@ -1,0 +1,27 @@
+{
+  "name": "Timemark",
+  "id": "com.example.timemark",
+  "version": "1.0.0",
+  "build": 1,
+  "theme": "theme.json",
+  "appearance": "dark",
+  "window": {
+    "title": "Timemark",
+    "defaultSize": { "width": 1280, "height": 820 },
+    "minSize": { "width": 880, "height": 560 }
+  },
+  "capabilities": {
+    "fs": {
+      "read": ["${dataDir}", "/"],
+      "write": ["${dataDir}", "/"]
+    },
+    "network": { "hosts": ["*"] },
+    "clipboard": true,
+    "picker": true,
+    "openUrl": { "schemes": ["http", "https", "mailto"] },
+    "windows": true,
+    "application": true,
+    "homeDir": true,
+    "process": { "execute": ["fc-list"], "env": ["TMPDIR", "TEMP"] }
+  }
+}
