@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS: Settings = {
   look: DEFAULT_LOOK,
 };
 
-const WELCOME = msg("# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n");
+const WELCOME = msg("# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间直接在视图里写 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n");
 
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 

@@ -26,7 +26,9 @@ The layout will feel familiar if you use Obsidian: a ribbon and file tree on the
 - Right-click a file or folder to rename, duplicate, copy its path, show it in the file manager, or delete it. Deleted files are removed permanently.
 - Click an outline entry to jump to that heading.
 - Find and replace locates text in the open note and replaces one match or every match.
-- Check off task items directly in the preview.
+- In the view, type `/` to insert a heading, list, table or divider, and select text to format it.
+- Hold `Ctrl` and click a link to open it. On macOS, hold `Cmd`.
+- Check off task items in the view or the preview.
 - Each search result shows where it matched. One click opens the note.
 
 <img src="website/shots/en/search.webp" alt="Search results in the sidebar" width="860">
@@ -89,6 +91,8 @@ Use `Cmd` instead of `Ctrl` on macOS.
 | --- | --- |
 | New note | `Ctrl+N` |
 | Save | `Ctrl+S` |
+| Find | `Ctrl+F` |
+| Replace | `Ctrl+H` |
 | Open settings | `Ctrl+,` |
 | Close a tab | Middle-click |
 | Scroll through tabs | Mouse wheel over the tab bar |
@@ -163,7 +167,7 @@ nsh test --filter "export"    # run matching tests
 Tests use temporary vaults and mocked S3 responses.
 
 ```text
-App.tsx               Main window, file tree, tabs, editor and preview
+App.tsx               Main window, file tree, tabs and the open note
 App.test.tsx          Interface tests
 nsh.json              App manifest, window and permissions
 theme.json            Base colors
@@ -176,6 +180,9 @@ src/
   appearance.ts       Theme, accent colors and fonts
   fonts.ts            Installed fonts
   paper.ts            Preview styles and code coloring
+  view.tsx            Formatted view
+  find.ts             Find and replace ranges
+  findbar.tsx         Find and replace bar
   preview.tsx         Style picker and export menu
   anchors.ts          Outline and anchor navigation
   export.ts           Export flow

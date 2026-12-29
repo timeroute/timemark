@@ -101,8 +101,8 @@ export const EN = {
 
   // Vault
   "欢迎": "Welcome",
-  "# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间编辑或预览 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n":
-    "# Welcome to Timemark\n\nThis is the first note in your local vault.\n\n- Browse files on the left\n- Edit or preview Markdown in the middle\n- Set up S3 in Settings to back up your vault to object storage\n\nTry writing down what's on your mind today.\n",
+  "# 欢迎使用时光笔记\n\n这是本地仓库中的第一篇笔记。\n\n- 左侧浏览文件\n- 中间直接在视图里写 Markdown\n- 在设置里配置 S3，把仓库备份到对象存储\n\n试试写下今天的想法。\n":
+    "# Welcome to Timemark\n\nThis is the first note in your local vault.\n\n- Browse files on the left\n- Write Markdown in the view in the middle\n- Set up S3 in Settings to back up your vault to object storage\n\nTry writing down what's on your mind today.\n",
   "{0}：{1}": "{0}: {1}",
   "无法创建仓库": "Couldn't create the vault",
   "无法读取仓库": "Couldn't read the vault",
